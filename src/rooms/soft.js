@@ -5,7 +5,6 @@ import { setProgress } from '../ui/hud.js'
 import '../styles/soft.css'
 
 const era = byId.soft
-const SHOTS = ['SoftError1', 'SoftError2', 'SoftError3', 'SoftError4']
 
 // windows on the studio floor; x / y are fractions of the stage, w is in vmin
 const WINDOWS = [
@@ -34,7 +33,7 @@ const LOG = era.tracks.map((t, i) => `[0${i + 1}] ${t.toLowerCase()} ........ la
 /*
  * Room 3 · Soft Error (2025). A studio floor bigger than the screen, scattered with error windows.
  * Drag (or scroll) to pan in any direction. Drag windows by their bars, close them into the taskbar.
- * The cursor is a viewfinder: click empty floor to take a shot.
+ * Over photos the cursor is a viewfinder: click to capture into the taskbar strip. ▶ play always fails.
  */
 export function createSoft() {
   const el = document.createElement('section')
@@ -42,13 +41,12 @@ export function createSoft() {
   el.className = 'soft'
   el.setAttribute('aria-label', 'Soft Error, 2025')
 
-  let stage, dock, strip, flash, mapView
+  let stage, dock, strip, mapView
   const cam = { x: 0, y: 0, tx: 0, ty: 0, vx: 0, vy: 0 }
   let W = 0
   let H = 0
   let z = 10
   let pan = null
-  let shot = 0
 
   function body(w) {
     if (w.type === 'photo') return picture(w.img, { sizes: `${w.w}vmin`, className: 'se-win__img' })
@@ -56,8 +54,9 @@ export function createSoft() {
       return `<span class="se-err label">⚠ error 0x0${w.i + 1}</span>
         <span class="se-win__name">${era.tracks[w.i].replace(/ \(feat\..*\)/, '')}</span>
         ${/feat\./.test(era.tracks[w.i]) ? `<span class="label se-feat">${era.tracks[w.i].match(/\((feat\.[^)]+)\)/)[1]}</span>` : ''}
-        <button class="se-play label" data-cursor="hover">▶ run</button>
-        <span class="se-eq" aria-hidden="true">${'<i></i>'.repeat(14)}</span>`
+        <button class="se-play label" data-cursor="hover">▶ play</button>
+        <span class="se-eq" aria-hidden="true">${'<i></i>'.repeat(14)}</span>
+        <span class="se-load" aria-hidden="true"><i></i></span>`
     if (w.type === 'news')
       return `<span class="label">daily news · 07 · 08 · 2025</span>
         <span class="se-news">Emotional<br>Latency</span>
@@ -73,12 +72,12 @@ export function createSoft() {
 
   function mount() {
     el.innerHTML = `
-      <div class="se-stage" data-cursor="shoot">
+      <div class="se-stage">
         ${TAPES}
         <h1 class="se-title" aria-label="Soft Error"><span data-t="SOFT">SOFT</span><span data-t="ERROR">ERROR</span></h1>
         ${WINDOWS.map(
           (w, i) => `
-          <article class="se-win se-win--${w.type}" data-i="${i}" style="--w:${w.w}vmin" aria-label="${w.file}">
+          <article class="se-win se-win--${w.type}" data-i="${i}"${w.type === 'photo' ? ' data-cursor="shoot"' : ''} style="--w:${w.w}vmin" aria-label="${w.file}">
             <header class="se-win__bar" data-cursor="drag">
               <button class="se-win__close" aria-label="Close ${w.file}"></button><i></i><i></i>
               <span class="label">${w.file}</span>
@@ -87,19 +86,17 @@ export function createSoft() {
           </article>`
         ).join('')}
       </div>
-      <div class="se-flash" aria-hidden="true"></div>
       <footer class="se-bar">
         <span class="se-bar__os label">soft error os</span>
         <div class="se-bar__dock" aria-label="Closed windows"></div>
         <div class="se-bar__strip" aria-label="Your shots"></div>
         <div class="se-map" aria-hidden="true"><i></i></div>
       </footer>
-      <p class="se-hint label" aria-hidden="true">drag to explore · click to shoot</p>
+      <p class="se-hint label" aria-hidden="true">drag to explore · click a photo to capture it</p>
     `
     stage = el.querySelector('.se-stage')
     dock = el.querySelector('.se-bar__dock')
     strip = el.querySelector('.se-bar__strip')
-    flash = el.querySelector('.se-flash')
     mapView = el.querySelector('.se-map i')
 
     el.querySelectorAll('.se-win').forEach(winEvents)
@@ -169,12 +166,75 @@ export function createSoft() {
     })
 
     win.querySelector('.se-win__close').addEventListener('click', () => minimise(win))
+    win.querySelector('.se-play')?.addEventListener('click', () => fail(win))
+    if (win.classList.contains('se-win--photo')) win.querySelector('.se-win__body').addEventListener('click', () => capture(win))
+  }
+
+  const GLYPHS = '▓▒░#%&@$!?/\\<>01'
+  const scramble = (node, text, t) =>
+    (node.textContent = [...text].map(c => (c === ' ' || Math.random() < t ? c : GLYPHS[(Math.random() * GLYPHS.length) | 0])).join(''))
+
+  /*
+   * The music never plays: ▶ play loads to 87%, hangs, the title scrambles,
+   * the window leaves a trail of copies like a frozen desktop, and an error dialog pops up.
+   */
+  function fail(win) {
+    if (win.classList.contains('is-busy')) return
+    const w = WINDOWS[win.dataset.i]
+    const track = era.tracks[w.i].replace(/ \(feat\..*\)/, '')
+    const name = win.querySelector('.se-win__name')
     const play = win.querySelector('.se-play')
-    play?.addEventListener('click', () => {
-      const on = win.classList.toggle('is-running')
-      play.textContent = on ? '■ stop' : '▶ run'
-      if (on && !reducedMotion) glitch(win)
-    })
+    const bar = win.querySelector('.se-load i')
+    win.querySelector('.se-dialog')?.remove()
+    win.classList.add('is-busy', 'is-running')
+    play.textContent = 'loading…'
+
+    const dialog = () => {
+      win.classList.remove('is-running')
+      win.classList.add('is-error')
+      name.textContent = track
+      play.textContent = '▶ play'
+      const d = document.createElement('div')
+      d.className = 'se-dialog'
+      d.setAttribute('role', 'alertdialog')
+      d.innerHTML = `
+        <p class="se-dialog__head label">⚠ soft error</p>
+        <p class="se-dialog__msg">Can't play “${track}”.<br>Emotional latency: ${700 + ((Math.random() * 299) | 0)}ms</p>
+        <div class="se-dialog__btns"><button class="label" data-a="retry" data-cursor="hover">retry</button><button class="label" data-a="ok" data-cursor="hover">ok</button></div>`
+      d.addEventListener('click', e => {
+        const a = e.target.closest('button')?.dataset.a
+        if (!a) return
+        d.remove()
+        win.classList.remove('is-busy', 'is-error')
+        gsap.set(bar, { scaleX: 0 })
+        if (a === 'retry') fail(win)
+      })
+      win.querySelector('.se-win__body').append(d)
+      if (!reducedMotion) gsap.from(d, { scale: 0.6, opacity: 0, duration: 0.3, ease: 'back.out(2)' })
+      d.querySelector('[data-a="ok"]').focus({ preventScroll: true })
+    }
+    if (reducedMotion) return dialog()
+
+    const tl = gsap.timeline({ onComplete: dialog })
+    tl.fromTo(bar, { scaleX: 0 }, { scaleX: 0.87, duration: 1.1, ease: 'steps(9)' })
+      .call(() => win.classList.remove('is-running'))
+      .to({ t: 0 }, { t: 1, duration: 0.6, ease: 'none', onUpdate() { scramble(name, track, this.targets()[0].t) } })
+      .call(() => trail(win), null, '<')
+      .to(win, { x: -10, skewX: 10, duration: 0.05, ease: 'steps(1)' }, '<')
+      .to(win, { x: 7, skewX: -5, duration: 0.05, ease: 'steps(1)' })
+      .to(win, { x: 0, skewX: 0, duration: 0.05, ease: 'steps(1)' })
+  }
+
+  // frozen-desktop trail: outlines of the window stepping down and right, then fading
+  function trail(win) {
+    for (let k = 1; k <= 7; k++) {
+      const g = document.createElement('div')
+      g.className = 'se-ghost'
+      g.style.cssText = `left:${win.offsetLeft + k * 16}px;top:${win.offsetTop + k * 16}px;width:${win.offsetWidth}px;height:${win.offsetHeight}px;z-index:${z}`
+      stage.append(g)
+      gsap.fromTo(g, { opacity: 0 }, { opacity: 1, duration: 0.01, delay: k * 0.05, onComplete: () => gsap.to(g, { opacity: 0, duration: 0.5, delay: 0.5, onComplete: () => g.remove() }) })
+    }
+    win.style.zIndex = z + 1
   }
 
   function glitch(win) {
@@ -228,8 +288,7 @@ export function createSoft() {
   }
   function panEnd(e) {
     if (!pan) return
-    if (!pan.moved && !el.hidden) shoot(e)
-    else if (!reducedMotion) {
+    if (pan.moved && !reducedMotion) {
       cam.tx += cam.vx * 14
       cam.ty += cam.vy * 14
       clampCam()
@@ -238,15 +297,30 @@ export function createSoft() {
     el.classList.remove('is-panning')
   }
 
-  // flash, then a print of the shot drops into the strip on the taskbar
-  function shoot() {
-    if (!reducedMotion) gsap.fromTo(flash, { opacity: 1 }, { opacity: 0, duration: 0.6, ease: 'power2.out' })
-    const img = document.createElement('img')
-    img.src = imageUrl(SHOTS[shot++ % SHOTS.length], 640)
-    img.alt = ''
-    strip.append(img)
+  // clicking a photo window captures it: the window flashes and a print drops into the strip.
+  // Clicking a print flies the camera back to that window.
+  function capture(win) {
+    const w = WINDOWS[win.dataset.i]
+    const fx = document.createElement('i')
+    fx.className = 'se-shutter'
+    win.append(fx)
+    if (reducedMotion) fx.remove()
+    else gsap.fromTo(fx, { opacity: 1 }, { opacity: 0, duration: 0.55, ease: 'power2.out', onComplete: () => fx.remove() })
+
+    const print = document.createElement('button')
+    print.className = 'se-print'
+    print.setAttribute('aria-label', `Go to ${w.file}`)
+    print.innerHTML = `<img src="${imageUrl(w.img, 640)}" alt="">`
+    print.addEventListener('click', () => {
+      if (win.hidden) return
+      cam.tx = innerWidth / 2 - (win.offsetLeft + win.offsetWidth / 2)
+      cam.ty = innerHeight / 2 - (win.offsetTop + win.offsetHeight / 2)
+      clampCam()
+      win.style.zIndex = ++z
+    })
+    strip.append(print)
     if (strip.children.length > 6) strip.firstElementChild.remove()
-    if (!reducedMotion) gsap.from(img, { y: -120, rotation: -25, opacity: 0, duration: 0.5, ease: 'back.out(1.4)' })
+    if (!reducedMotion) gsap.from(print, { y: -140, rotation: -25, opacity: 0, duration: 0.55, ease: 'back.out(1.4)' })
   }
 
   function frame() {

@@ -71,6 +71,23 @@
 .se-play:hover { background: var(--soft-ink); color: #fff; }
 .se-eq { display: flex; align-items: flex-end; gap: 3px; height: 34px; }
 .se-eq i { flex: 1; height: 15%; background: var(--soft-ink); }
+.se-load { display: block; height: 8px; border: 1.5px solid var(--soft-ink); background: #fff; }
+.se-load i { display: block; height: 100%; background: var(--soft-a); transform: scaleX(0); transform-origin: 0 50%; }
+.se-win.is-error { border-color: var(--pop); box-shadow: 10px 10px 0 var(--pop); }
+.se-win.is-error .se-load i { background: var(--pop); }
+.se-dialog {
+  position: absolute; left: 50%; top: 58%; translate: -50% -50%; z-index: 2; width: min(92%, 300px);
+  background: #fff; border: 2px solid var(--soft-ink); box-shadow: 6px 6px 0 var(--soft-ink);
+}
+.se-dialog__head { margin: 0; padding: 6px 10px; background: var(--pop); color: #fff; font-size: 14px; }
+.se-dialog__msg { margin: 0; padding: 12px 10px; font: 700 14px/1.4 var(--f-mono); }
+.se-dialog__btns { display: flex; justify-content: flex-end; gap: 8px; padding: 0 10px 10px; }
+.se-dialog__btns button { font-size: 14px; padding: 6px 14px; border: 2px solid var(--soft-ink); background: var(--soft-bg); }
+.se-dialog__btns button:hover, .se-dialog__btns button:focus-visible { background: var(--soft-ink); color: #fff; }
+.se-ghost { position: absolute; border: 2px solid var(--soft-ink); background: var(--soft-bg); pointer-events: none; }
+.se-win--photo .se-win__body { position: relative; }
+.se-shutter { position: absolute; inset: 0; background: #fff; pointer-events: none; z-index: 3; }
+.se-print { padding: 0; border: 0; background: none; }
 .se-win.is-running .se-eq i { background: var(--soft-a); animation: se-eq 0.6s ease-in-out infinite alternate; }
 .se-win.is-running .se-eq i:nth-child(3n) { animation-duration: 0.45s; }
 .se-win.is-running .se-eq i:nth-child(4n+1) { animation-duration: 0.75s; animation-delay: -0.2s; }
@@ -91,7 +108,6 @@
 .se-win--next .btn { font-size: 15px; text-align: center; }
 
 /* ---------- flash + taskbar ---------- */
-.se-flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 20; }
 .se-bar {
   position: absolute; left: 0; right: 0; bottom: 0; z-index: 30;
   display: flex; align-items: center; gap: var(--s-4);
@@ -106,28 +122,27 @@ body[data-era='soft'] .roomtag { background: none; color: #7fe08f; bottom: calc(
 .se-tab { font-size: 14px; text-transform: none; padding: 8px 12px; border: 1.5px solid #fff; white-space: nowrap; color: #fff; }
 .se-tab:hover { background: #fff; color: var(--soft-ink); }
 .se-bar__strip { display: flex; gap: 4px; }
-.se-bar__strip img { width: 34px; height: 46px; object-fit: cover; border: 2px solid #fff; }
+.se-print img { display: block; width: 34px; height: 46px; object-fit: cover; border: 2px solid #fff; }
 .se-map { position: relative; width: 78px; height: 46px; border: 1.5px solid rgb(255 255 255 / 0.5); flex: none; }
 .se-map i { position: absolute; border: 1.5px solid var(--soft-a); background: rgb(45 179 74 / 0.25); }
 .se-hint { position: absolute; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); translate: -50% 0; color: #fff; background: var(--soft-ink); padding: 6px 12px; font-size: 14px; pointer-events: none; z-index: 25; white-space: nowrap; }
 
-/* cursor: viewfinder over the floor */
-body[data-era='soft'] .cursor {
+/* cursor: a viewfinder over photos, the usual dotted ring elsewhere */
+body[data-era='soft'] .cursor[data-state='shoot'] {
   width: 120px; height: 84px; margin: -42px 0 0 -60px; border: 0; border-radius: 0; mix-blend-mode: normal;
   background:
     linear-gradient(#fff, #fff) 0 0 / 18px 2px no-repeat, linear-gradient(#fff, #fff) 0 0 / 2px 18px no-repeat,
     linear-gradient(#fff, #fff) 100% 0 / 18px 2px no-repeat, linear-gradient(#fff, #fff) 100% 0 / 2px 18px no-repeat,
     linear-gradient(#fff, #fff) 0 100% / 18px 2px no-repeat, linear-gradient(#fff, #fff) 0 100% / 2px 18px no-repeat,
     linear-gradient(#fff, #fff) 100% 100% / 18px 2px no-repeat, linear-gradient(#fff, #fff) 100% 100% / 2px 18px no-repeat;
+  filter: drop-shadow(0 0 1px #000);
 }
-body[data-era='soft'] .cursor::after {
-  content: ''; position: absolute; right: 8px; top: 8px; width: 8px; height: 8px; border-radius: 50%;
-  background: var(--pop); animation: blink 1s steps(1) infinite;
+body[data-era='soft'] .cursor[data-state='shoot']::after {
+  content: 'rec'; position: absolute; right: 8px; top: 6px; padding-left: 12px;
+  font: 700 13px var(--f-mono); color: #fff; text-transform: uppercase;
+  background: radial-gradient(circle, var(--pop) 4px, transparent 4.5px) 0 50% / 9px 9px no-repeat;
+  animation: blink 1s steps(1) infinite;
 }
-body[data-era='soft'] .cursor:is([data-state='drag'], [data-state='hover']) {
-  width: 36px; height: 36px; margin: -18px 0 0 -18px; border-radius: 50%; border: 2px dotted #fff; background: none; mix-blend-mode: difference;
-}
-body[data-era='soft'] .cursor:is([data-state='drag'], [data-state='hover'])::after { display: none; }
 
 @media (max-width: 700px) {
   .se-win { min-width: 180px; box-shadow: 6px 6px 0 var(--soft-ink); }

@@ -1,0 +1,103 @@
+.cna { background: #0c0b0d; color: #fff; --pink: #ff3d8f; --pink-soft: #ffd3e6; }
+.cna__scroller { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; }
+
+/* one long scroll, one pinned stage, played like a medley */
+.cna-run { height: 1000svh; }
+.cna-stage { position: relative; height: 100svh; overflow: hidden; background: #0c0b0d; --gx: 0px; --gy: 0px; }
+
+/* ---------- film frames: the photo, washed out, and its ghost ---------- */
+.cna-film { position: absolute; inset: 0; overflow: hidden; will-change: transform; }
+.cna-photo { position: absolute; inset: 0; }
+.cna-photo img { object-position: var(--ox) var(--oy); filter: contrast(0.9) saturate(1.2) brightness(1.05); }
+.cna-film::after { /* the pale haze of old film */
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgb(255 236 246 / 0.16), rgb(255 255 255 / 0.04) 50%, rgb(40 0 20 / 0.22));
+}
+/* the second presence: the same frame, faint and a step behind */
+.cna-ghost { position: absolute; inset: 0; opacity: 0.3; translate: var(--gx) var(--gy); scale: 1.06; will-change: translate; pointer-events: none; }
+
+/* ---------- opening: three of her side by side ---------- */
+.cna-side { position: absolute; top: 0; bottom: 0; width: 33.34%; z-index: 1; overflow: hidden; will-change: transform; }
+.cna-side--l { left: 0; }
+.cna-side--r { right: 0; }
+.cna-cut { position: absolute; inset: 0; z-index: 2; visibility: hidden; will-change: transform, opacity; }
+.cna-cut[data-i='0'] { visibility: visible; clip-path: inset(0% 33.34% 0% 33.34%); }
+.cna-end { position: absolute; inset: 0; z-index: 3; visibility: hidden; }
+.cna-end .cna-photo img { filter: brightness(0.42) contrast(1.1) saturate(1.1); }
+
+.cna-open {
+  position: absolute; inset: 0; z-index: 20; pointer-events: none;
+  display: grid; place-content: center; justify-items: center; gap: var(--s-4);
+  background: radial-gradient(ellipse 70% 45% at 50% 50%, rgb(10 0 6 / 0.7), rgb(10 0 6 / 0.2) 70%, transparent);
+}
+.cna-open__kicker { font-size: 14px; background: #0c0b0d; color: var(--pink-soft); padding: 4px 8px; margin: 0; text-align: center; }
+
+/* the neon title, with its smeared echoes either side */
+.cna-neon, .cna-credits__neon {
+  position: relative; margin: 0; white-space: nowrap; line-height: 1;
+  font-family: var(--f-text); font-style: italic; font-weight: 400;
+  color: #fff4f9;
+  text-shadow: 0 0 0.03em #fff, 0 0 0.12em var(--pink), 0 0 0.3em var(--pink), 0 0 0.7em rgb(255 61 143 / 0.6);
+}
+.cna-neon { font-size: min(15vw, 26svh); }
+.cna-neon::before, .cna-neon::after {
+  content: attr(data-t); position: absolute; inset: 0; pointer-events: none;
+  color: transparent; -webkit-text-stroke: 1.5px var(--pink); text-shadow: none;
+}
+.cna-neon::before { scale: 1.3 1; opacity: 0.45; }
+.cna-neon::after { scale: 1.75 1; opacity: 0.2; }
+
+/* ---------- each cut's title: huge, white, glowing ---------- */
+.cna-cut__title {
+  position: absolute; z-index: 2; left: 50%; top: 50%; translate: -50% -50%; margin: 0; pointer-events: none;
+  display: grid; justify-items: center; gap: var(--s-3); text-align: center; will-change: transform, opacity; visibility: hidden;
+}
+.cna-cut__title .label { font-size: 14px; background: #0c0b0d; color: #fff; padding: 4px 8px; }
+.cna-cut__word {
+  font-family: var(--f-display); text-transform: uppercase; line-height: 0.85; white-space: nowrap;
+  /* as big as the word allows: Barber runs about 0.8em a letter */
+  font-size: min(24vw, 40svh, calc(90vw / (var(--n) * 0.8))); color: #fff;
+  text-shadow: 0 0 0.08em rgb(255 61 143 / 0.95), 0 0 0.3em rgb(255 61 143 / 0.6), 0 0.03em 0.2em rgb(30 0 15 / 0.6);
+}
+
+/* ---------- the credits card ---------- */
+.cna-credits {
+  position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: var(--s-4);
+  padding: var(--s-8) var(--s-5); text-align: center;
+}
+.cna-credits__neon { font-size: min(9vw, 13svh); visibility: hidden; }
+.cna-credits__list { list-style: none; margin: 0; padding: 0; display: grid; justify-items: center; }
+.cna-credits__list li { visibility: hidden; }
+.cna-credits__list a { display: inline-flex; align-items: flex-end; gap: var(--s-2); text-decoration: none; color: #fff; }
+.cna-credits__w {
+  font-family: var(--f-display); text-transform: uppercase; line-height: 0.92; font-size: min(11vw, 9.5svh);
+  text-shadow: 0 0 0.1em rgb(255 61 143 / 0.9), 0 0 0.3em rgb(255 61 143 / 0.45);
+}
+.cna-credits__list a:hover .cna-credits__w, .cna-credits__list a:focus-visible .cna-credits__w { color: var(--pink-soft); text-shadow: 0 0 0.12em var(--pink), 0 0 0.4em var(--pink); }
+.cna-credits__list .label { font-size: 14px; background: var(--pink); color: #fff; padding: 3px 6px; margin-bottom: 0.4em; }
+.cna-credits__nav { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-3); margin-top: var(--s-3); visibility: hidden; }
+.cna-credits__nav .btn { background: #0c0b0d; color: #fff; border-color: #fff; }
+.cna-credits__nav .btn:hover { background: var(--pink); border-color: var(--pink); }
+
+/* ---------- light and grain over everything ---------- */
+.cna-flash {
+  position: absolute; inset: 0; z-index: 30; opacity: 0; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 45%, #fff 0 30%, #ffd9ea 65%, #ff9ac4);
+}
+.cna-grain {
+  position: absolute; inset: 0; z-index: 31; pointer-events: none; opacity: 0.13;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.4 -0.4'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.cna-hint {
+  position: absolute; z-index: 32; left: 50%; bottom: calc(var(--s-7) + env(safe-area-inset-bottom, 0px)); translate: -50% 0;
+  white-space: nowrap; font-size: 14px; background: #0c0b0d; color: #fff; padding: 6px 12px; margin: 0;
+}
+
+@media (max-width: 700px) {
+  .cna-neon { font-size: 12.5vw; }
+  .cna-credits__neon { font-size: 12vw; }
+  .cna-credits__w { font-size: 13vw; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cna-ghost { translate: 12px 6px; }
+}

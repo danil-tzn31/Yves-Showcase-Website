@@ -38,6 +38,26 @@
     ],
     "color": "#7b686f"
   },
+  "CandA5": {
+    "era": "cna",
+    "ratio": 0.7993,
+    "widths": [
+      640,
+      1280,
+      1637
+    ],
+    "color": "#512f2d"
+  },
+  "CandA6": {
+    "era": "cna",
+    "ratio": 0.7988,
+    "widths": [
+      640,
+      1280,
+      1636
+    ],
+    "color": "#6e6a74"
+  },
   "Idid1": {
     "era": "idid",
     "ratio": 0.7158,

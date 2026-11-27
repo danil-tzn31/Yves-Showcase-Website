@@ -9,7 +9,7 @@ import '../styles/ring.css'
 const STEP = 360 / ERAS.length
 
 /*
- * The hub. Five portals sit on a dotted ring. Scroll, drag or use the arrow keys to turn it;
+ * The hub. One portal per era sits on a dotted ring. Scroll, drag or use the arrow keys to turn it;
  * the portal at the top is the active one and tints the page. Click a portal to enter that room.
  */
 export function createRing() {

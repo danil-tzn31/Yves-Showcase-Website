@@ -67,11 +67,11 @@ export function createNail() {
               <i class="nl-impact" aria-hidden="true"></i>
 
               <div class="nl-pane nl-pane--door nl-pane--from-right">
-                <a class="nl-door" href="#cute-anxiety" data-go="cna" data-cursor="enter">
-                  <span class="label">next</span>
-                  <span class="nl-door__word">Cute &amp;<br>Anxiety →</span>
+                <a class="nl-door" href="#ring" data-go="ring" data-cursor="enter">
+                  <span class="label">that's every room, for now</span>
+                  <span class="nl-door__word">Back to<br>the ring ↺</span>
                 </a>
-                <a class="btn btn--dot nl-door__ring" href="#ring" data-go="ring">↺ ring</a>
+                <a class="btn btn--dot nl-door__ring" href="#loop" data-go="loop">start again · Loop →</a>
               </div>
 
               ${['wall', 0, 1, 2, 3, 'door'].map(k => `<i class="nl-line" data-k="${k}" aria-hidden="true"></i>`).join('')}

@@ -45,7 +45,11 @@ export const ERAS = [
     cover: 'Nail4',
     tracks: ['It', 'Halo', 'Nail (feat. Lolo Zouaï)', 'Break It (feat. Lexie Liu)', 'Birth'],
     lead: 'Nail'
-  },
+  }
+]
+
+// Cute & Anxiety is parked until there are photos that carry its theme; add it back to ERAS to restore the room
+export const PARKED = [
   {
     id: 'cna',
     slug: 'cute-anxiety',
@@ -54,8 +58,7 @@ export const ERAS = [
     date: '2026-11',
     axis: 'zoom',
     cover: 'CandA4',
-    tracks: ['Hysteric', 'Adam'],
-    tracksConfirmed: false,
+    tracks: ['Too Much (feat. AKRIILA)', 'Polaroid', 'Hysteric', 'Bat', 'Adam'],
     lead: 'Hysteric'
   }
 ]

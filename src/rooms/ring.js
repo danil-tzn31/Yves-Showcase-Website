@@ -7,6 +7,8 @@ import { logoSVG } from '../ui/logo.js'
 import '../styles/ring.css'
 
 const STEP = 360 / ERAS.length
+// where her face is in each backdrop photo, so a wide screen never crops her head off
+const FOCUS = { loop: '50% 35%', idid: '50% 10%', soft: '55% 33%', nail: '50% 30%' }
 
 /*
  * The hub. One portal per era sits on a dotted ring. Scroll, drag or use the arrow keys to turn it;
@@ -29,9 +31,12 @@ export function createRing() {
 
   function mount() {
     el.innerHTML = `
+      <div class="ring__bg" aria-hidden="true">
+        ${ERAS.map(e => `<div class="ring__bgimg" data-id="${e.id}" style="--focus:${FOCUS[e.id] || '50% 30%'}">${picture(e.cover, { sizes: '100vw', className: 'ring__bgpic', loading: 'eager' })}</div>`).join('')}
+      </div>
       <div class="ring__ghost" aria-hidden="true"><span></span></div>
       <div class="ring__wrap">
-        <svg class="ring__line" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49.5"/></svg>
+        <svg class="ring__line" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49.5" pathLength="120"/></svg>
         <div class="ring__center">
           ${logoSVG({ className: 'ring__logo' })}
           <span class="ring__year label"></span>
@@ -41,6 +46,7 @@ export function createRing() {
             (e, i) => `
             <li class="portal" style="--i:${i}">
               <a class="portal__link" href="#${e.slug}" data-cursor="enter" aria-label="${e.name}, ${year(e)}">
+                <svg class="portal__ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48.5" pathLength="40"/></svg>
                 ${picture(e.cover, { sizes: '160px', className: 'portal__img', loading: 'eager' })}
               </a>
               <span class="portal__name label" aria-hidden="true">${e.name}</span>
@@ -149,10 +155,15 @@ export function createRing() {
     active = i
     const e = ERAS[i]
     portals.forEach((p, j) => p.classList.toggle('is-active', j === i))
-    ghost.textContent = e.name
+    // long names stack, one word per line, so they fit behind the ring
+    ghost.innerHTML = e.name.length > 6 ? e.name.split(' ').join('<br>') : e.name
+    el.querySelectorAll('.ring__bgimg').forEach(b => b.classList.toggle('is-on', b.dataset.id === e.id))
     yearEl.textContent = `${e.type} · ${year(e)}`
     el.style.setProperty('--tint', `var(--${e.id}-bg)`)
     el.style.setProperty('--tint-a', `var(--${e.id}-a)`)
+    // ink and paper follow the era too, so a dark era (Nail) turns the whole ring light-on-dark
+    el.style.setProperty('--ink', `var(--${e.id}-ink)`)
+    el.style.setProperty('--paper', `var(--${e.id}-bg)`)
     gsap.fromTo(ghost, { yPercent: 12, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.5, ease: 'power3.out' })
   }
 

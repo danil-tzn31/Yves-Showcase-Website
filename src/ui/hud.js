@@ -11,7 +11,7 @@ export function initHud() {
   hud.innerHTML = `
     <a class="hud__home" href="#ring" data-go="ring" aria-label="Back to the ring">${logoSVG({ title: 'Yves' })}</a>
     <nav class="hud__mini" aria-label="Rooms">
-      <svg viewBox="0 0 60 60" aria-hidden="true"><circle class="hud__track" cx="30" cy="30" r="21"/></svg>
+      <svg viewBox="0 0 60 60" aria-hidden="true"><circle class="hud__track" cx="30" cy="30" r="21" pathLength="24"/></svg>
       ${ERAS.map((e, i) => {
         const a = -Math.PI / 2 + (i * 2 * Math.PI) / ERAS.length
         return `<a class="hud__dot" href="#${e.slug}" data-go="${e.id}" data-id="${e.id}"

@@ -11,9 +11,10 @@ import { initHud } from './ui/hud.js'
 import { createRing } from './rooms/ring.js'
 import { createLoop } from './rooms/loop.js'
 import { createIdid } from './rooms/idid.js'
+import { createSoft } from './rooms/soft.js'
 import { createPlaceholder } from './rooms/placeholder.js'
 
-const built = { loop: createLoop, idid: createIdid }
+const built = { loop: createLoop, idid: createIdid, soft: createSoft }
 
 register(createRing())
 ERAS.forEach(e => register(built[e.id] ? built[e.id]() : createPlaceholder(e.id)))

@@ -16,7 +16,7 @@
 }
 
 /* ---------- flower ---------- */
-.id-flower { position: absolute; width: var(--fs, 120px); height: auto; z-index: 3; pointer-events: none; }
+.id-flower { position: absolute; width: var(--fs, 120px); aspect-ratio: 1; height: auto; z-index: 3; pointer-events: none; }
 
 /* ---------- 1. title ---------- */
 .id-title {
@@ -63,7 +63,7 @@
 .id-list__row:hover { background: var(--idid-ink); color: var(--idid-a); padding-left: calc(max(var(--s-6), 4vw) + 32px); }
 .id-list__n { font-size: 13px; align-self: flex-start; padding-top: 1.2em; }
 .id-list__photo { height: 100%; aspect-ratio: var(--ratio); flex: none; border-left: 2px solid var(--idid-ink); }
-.id-list .id-flower { --fs: clamp(80px, 10vw, 150px); right: 4vw; top: 6%; }
+.id-list .id-flower { --fs: clamp(90px, 12vw, 180px); left: calc(max(70vw, 520px) - 7vw); top: 3%; }
 
 /* ---------- 6. dim ---------- */
 .id-dim { display: flex; background: var(--idid-b); color: #fff; }

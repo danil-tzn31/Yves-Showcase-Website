@@ -1,20 +1,18 @@
 import { gsap, ScrollTrigger, createSmooth, reducedMotion } from '../lib/smooth.js'
 import { byId } from '../data/eras.js'
 import { picture, imageUrl } from '../lib/picture.js'
-import { paintHalftone } from '../lib/halftone.js'
+import { paintHalftone, halftoneSprite } from '../lib/halftone.js'
 import { setProgress } from '../ui/hud.js'
 import '../styles/idid.css'
 
 const era = byId.idid
 
-const FLOWER = (center = '#e1251b') => `
-  <svg class="id-flower" viewBox="-50 -50 100 100" aria-hidden="true">
-    <g fill="#fff" stroke="#0b0b0b" stroke-width="3">
-      <circle cx="0" cy="-24" r="22"/><circle cx="23" cy="-7" r="22"/><circle cx="14" cy="20" r="22"/>
-      <circle cx="-14" cy="20" r="22"/><circle cx="-23" cy="-7" r="22"/>
-    </g>
-    <circle r="10" fill="${center}"/>
-  </svg>`
+const INK = { red: '#e1251b', black: '#0b0b0b', cobalt: '#2c4fa3' }
+const FLOWERS = ['flower1', 'flower2', 'flower3']
+
+// real flower cutouts, halftoned in code (see halftoneSprite); src is filled in on mount
+const FLOWER = (n = 0, ink = 'red') =>
+  `<img class="id-flower" data-flower="${FLOWERS[n % FLOWERS.length]}" data-ink="${ink}" alt="" aria-hidden="true">`
 
 // a photo with a halftone layer on top; the pointer wipes the dots away to show the colour photo
 const reveal = (name, cls = '') => `
@@ -45,7 +43,7 @@ export function createIdid() {
               <h1 class="id-title__word"><span>I</span><span>Did</span></h1>
               ${reveal('Idid1', 'id-title__photo')}
               <p class="id-title__meta label">${era.type} · 14 · 11 · 2024</p>
-              ${FLOWER()}
+              ${FLOWER(0, 'red')}
               <p class="id-hint label" aria-hidden="true">scroll →</p>
             </section>
 
@@ -62,7 +60,7 @@ export function createIdid() {
                 ${era.tracks.map((t, i) => `<li class="id-list__row${i === 0 ? ' is-lead' : ''}"><span class="id-list__n label">0${i + 1}</span><span class="id-list__t">${t}</span></li>`).join('')}
               </ol>
               ${picture('Idid8', { sizes: '(max-width: 700px) 70vw, 45vw', className: 'id-list__photo' })}
-              ${FLOWER('#0b0b0b')}
+              ${FLOWER(2, 'black')}
             </section>
 
             <section class="id-p id-spread">${picture('Idid3', { sizes: '150vh', className: 'id-spread__img' })}</section>
@@ -77,7 +75,7 @@ export function createIdid() {
 
             <section class="id-p id-bloom" aria-label="I Did: Bloom deluxe">
               <div class="id-bloom__main">
-                <div class="id-bloom__field" aria-hidden="true">${Array.from({ length: 14 }, (_, i) => FLOWER(i % 3 ? '#e1251b' : '#2c4fa3')).join('')}</div>
+                <div class="id-bloom__field" aria-hidden="true">${Array.from({ length: 14 }, (_, i) => FLOWER(i, ['red', 'cobalt', 'red', 'black'][i % 4])).join('')}</div>
                 <p class="id-bloom__word">Bloom</p>
                 <ol class="id-bloom__tracks">
                   ${era.deluxe.tracks.map((t, i) => `<li><span class="label">0${i + 6}</span> ${t}</li>`).join('')}
@@ -111,6 +109,10 @@ export function createIdid() {
       h.addEventListener('pointerleave', () => h.style.setProperty('--x', '-999px'))
     })
     addEventListener('resize', () => !el.hidden && paintAll())
+
+    el.querySelectorAll('.id-flower').forEach(f =>
+      halftoneSprite(`${import.meta.env.BASE_URL}img/flowers/${f.dataset.flower}.webp`, { ink: INK[f.dataset.ink] }).then(url => (f.src = url))
+    )
   }
 
   function paintAll() {

@@ -62,3 +62,77 @@ export async function paintHalftone(canvas, src, { cell = 9, ink = '#e1251b', pa
   }
   ctx.fill()
 }
+
+const sprites = new Map()
+
+/**
+ * Halftone a transparent cutout (the I Did flowers) into a pop-art sticker:
+ * a paper silhouette with ink dots (kept inside it), an ink outline and offset shadow; dots sized by how dark the photo is.
+ * Painted once per src + ink and returned as an object URL for plain <img> use.
+ */
+export function halftoneSprite(src, { size = 480, cell = 13, ink = '#e1251b', paper = '#fafaf7', shadow = '#0b0b0b' } = {}) {
+  const key = `${src}|${size}|${cell}|${ink}`
+  if (!sprites.has(key)) sprites.set(key, load(src).then(img => paintSprite(img, { size, cell, ink, paper, shadow })))
+  return sprites.get(key)
+}
+
+function paintSprite(img, { size, cell, ink, paper, shadow }) {
+  const pad = Math.round(size * 0.05)
+  const s = size - pad * 2
+  const k = Math.min(s / img.naturalWidth, s / img.naturalHeight)
+  const w = img.naturalWidth * k
+  const h = img.naturalHeight * k
+  const ox = (size - w) / 2 - pad / 3
+  const oy = (size - h) / 2 - pad / 3
+
+  // silhouette in a given colour
+  const mask = document.createElement('canvas')
+  mask.width = mask.height = size
+  const m = mask.getContext('2d')
+  const shape = (color, dx, dy) => {
+    m.globalCompositeOperation = 'source-over'
+    m.clearRect(0, 0, size, size)
+    m.drawImage(img, ox + dx, oy + dy, w, h)
+    m.globalCompositeOperation = 'source-in'
+    m.fillStyle = color
+    m.fillRect(0, 0, size, size)
+    return mask
+  }
+
+  const out = document.createElement('canvas')
+  out.width = out.height = size
+  const o = out.getContext('2d')
+  o.drawImage(shape(paper, 0, 0), 0, 0)
+
+  // dots: one sample per cell, radius from darkness, kept inside the silhouette
+  const cols = Math.ceil(size / cell)
+  const sample = document.createElement('canvas')
+  sample.width = sample.height = cols
+  const sc = sample.getContext('2d', { willReadFrequently: true })
+  sc.drawImage(img, ox / cell, oy / cell, w / cell, h / cell)
+  const d = sc.getImageData(0, 0, cols, cols).data
+  o.globalCompositeOperation = 'source-atop'
+  o.fillStyle = ink
+  o.beginPath()
+  const maxR = cell * 0.68
+  for (let y = 0; y < cols; y++) {
+    for (let x = 0; x < cols; x++) {
+      const i = (y * cols + x) * 4
+      const a = d[i + 3] / 255
+      if (a < 0.5) continue
+      const lum = (d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114) / 255
+      // light petals still get a small dot so white flowers read on white paper
+      const r = (0.3 + 0.7 * Math.pow(1 - lum, 0.75)) * maxR
+      const cx = x * cell + cell / 2
+      const cy = y * cell + cell / 2
+      o.moveTo(cx + r, cy)
+      o.arc(cx, cy, r, 0, Math.PI * 2)
+    }
+  }
+  o.fill()
+  // thin ink outline from the silhouette edge, then the offset shadow underneath
+  o.globalCompositeOperation = 'destination-over'
+  for (const [dx, dy] of [[-2, 0], [2, 0], [0, -2], [0, 2]]) o.drawImage(shape(shadow, dx, dy), 0, 0)
+  o.drawImage(shape(shadow, pad * 0.6, pad * 0.6), 0, 0)
+  return new Promise(res => out.toBlob(b => res(URL.createObjectURL(b)), 'image/png'))
+}

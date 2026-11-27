@@ -1,0 +1,221 @@
+{
+  "CandA1": {
+    "era": "cna",
+    "ratio": 0.7993,
+    "widths": [
+      640,
+      1280,
+      1637
+    ],
+    "color": "#796a76"
+  },
+  "CandA2": {
+    "era": "cna",
+    "ratio": 0.7993,
+    "widths": [
+      640,
+      1280,
+      1637
+    ],
+    "color": "#595b5f"
+  },
+  "CandA3": {
+    "era": "cna",
+    "ratio": 0.7993,
+    "widths": [
+      640,
+      1280,
+      1637
+    ],
+    "color": "#393f44"
+  },
+  "CandA4": {
+    "era": "cna",
+    "ratio": 1.5004,
+    "widths": [
+      640,
+      1280
+    ],
+    "color": "#7b686f"
+  },
+  "Idid1": {
+    "era": "idid",
+    "ratio": 0.7158,
+    "widths": [
+      640,
+      1280,
+      2048
+    ],
+    "color": "#b2b2b2"
+  },
+  "Idid2": {
+    "era": "idid",
+    "ratio": 1.4355,
+    "widths": [
+      640,
+      1280,
+      2048
+    ],
+    "color": "#e97b7a"
+  },
+  "Idid3": {
+    "era": "idid",
+    "ratio": 1.4342,
+    "widths": [
+      640,
+      1280,
+      2048
+    ],
+    "color": "#6d6969"
+  },
+  "Idid4": {
+    "era": "idid",
+    "ratio": 0.705,
+    "widths": [
+      640,
+      1280,
+      2048
+    ],
+    "color": "#838787"
+  },
+  "Idid5": {
+    "era": "idid",
+    "ratio": 0.7035,
+    "widths": [
+      640,
+      1280,
+      2048
+    ],
+    "color": "#965d5d"
+  },
+  "Idid6": {
+    "era": "idid",
+    "ratio": 0.7108,
+    "widths": [
+      640,
+      1280,
+      2048
+    ],
+    "color": "#48405a"
+  },
+  "Loop1": {
+    "era": "loop",
+    "ratio": 0.7041,
+    "widths": [
+      640,
+      1280,
+      2048
+    ],
+    "color": "#787467"
+  },
+  "Loop2": {
+    "era": "loop",
+    "ratio": 0.6964,
+    "widths": [
+      640,
+      1280,
+      2048
+    ],
+    "color": "#977f67"
+  },
+  "Loop3": {
+    "era": "loop",
+    "ratio": 1.3966,
+    "widths": [
+      640,
+      1280,
+      2048
+    ],
+    "color": "#f0ece3"
+  },
+  "Loop4": {
+    "era": "loop",
+    "ratio": 0.698,
+    "widths": [
+      640,
+      1280,
+      2048
+    ],
+    "color": "#a2959e"
+  },
+  "Nail1": {
+    "era": "nail",
+    "ratio": 0.9745,
+    "widths": [
+      640,
+      1280,
+      2048
+    ],
+    "color": "#38221f"
+  },
+  "Nail2": {
+    "era": "nail",
+    "ratio": 0.9847,
+    "widths": [
+      640,
+      1280,
+      2048
+    ],
+    "color": "#262e2b"
+  },
+  "Nail3": {
+    "era": "nail",
+    "ratio": 0.984,
+    "widths": [
+      640,
+      1280,
+      2048
+    ],
+    "color": "#4c452c"
+  },
+  "Nail4": {
+    "era": "nail",
+    "ratio": 0.9892,
+    "widths": [
+      640,
+      1280,
+      2048
+    ],
+    "color": "#656047"
+  },
+  "SoftError1": {
+    "era": "soft",
+    "ratio": 0.667,
+    "widths": [
+      640,
+      1280,
+      1366
+    ],
+    "color": "#94908a"
+  },
+  "SoftError2": {
+    "era": "soft",
+    "ratio": 0.6665,
+    "widths": [
+      640,
+      1280,
+      1365
+    ],
+    "color": "#63b386"
+  },
+  "SoftError3": {
+    "era": "soft",
+    "ratio": 0.6665,
+    "widths": [
+      640,
+      1280,
+      1365
+    ],
+    "color": "#a49a92"
+  },
+  "SoftError4": {
+    "era": "soft",
+    "ratio": 0.667,
+    "widths": [
+      640,
+      1280,
+      1366
+    ],
+    "color": "#a8bfcb"
+  }
+}

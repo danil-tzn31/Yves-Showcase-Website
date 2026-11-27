@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.DS_Store
+*.log
+.vite/
+
+# raw source material (large originals, font specimens)
+yves media resources/
+yves fonts/
+
+# local tooling
+.claude/
+.vscode/

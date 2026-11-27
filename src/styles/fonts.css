@@ -1,0 +1,26 @@
+@font-face {
+  font-family: 'Barber';
+  src: url('/fonts/Barber-Fill.woff2') format('woff2');
+  font-display: block;
+}
+@font-face {
+  font-family: 'Barber Outline';
+  src: url('/fonts/Barber-Outline.woff2') format('woff2');
+  font-display: block;
+}
+@font-face {
+  font-family: 'Parasitype';
+  src: url('/fonts/Parasitype-Regular.woff2') format('woff2');
+  font-display: block;
+}
+@font-face {
+  font-family: 'Finesse';
+  src: url('/fonts/Finesse-Roman.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Finesse';
+  font-style: italic;
+  src: url('/fonts/Finesse-Italic.woff2') format('woff2');
+  font-display: swap;
+}

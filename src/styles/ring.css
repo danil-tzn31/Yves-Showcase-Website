@@ -26,7 +26,7 @@
   position: absolute; left: 50%; top: 50%; width: 44%; transform: translate(-50%, -50%);
   display: grid; justify-items: center; gap: var(--s-3); color: var(--ink); text-align: center;
 }
-.ring__year { font-size: 11px; opacity: 0.75; white-space: nowrap; }
+.ring__year { font-size: 13px; opacity: 0.75; white-space: nowrap; }
 
 .ring__portals { list-style: none; margin: 0; padding: 0; }
 .portal {
@@ -46,14 +46,14 @@
 .portal__link:focus-visible .portal__img img { filter: none; }
 .portal__name {
   position: absolute; left: 50%; top: 100%; transform: translate(-50%, 10px);
-  white-space: nowrap; font-size: 11px; color: var(--ink);
+  white-space: nowrap; font-size: 13px; color: var(--ink);
   opacity: 0; transition: opacity var(--d-base);
 }
 .portal.is-active .portal__name { opacity: 1; }
 
 .ring__hint {
   position: absolute; left: 50%; bottom: calc(var(--s-5) + env(safe-area-inset-bottom, 0px));
-  transform: translateX(-50%); white-space: nowrap; font-size: 11px; color: var(--ink); opacity: 0.6;
+  transform: translateX(-50%); white-space: nowrap; font-size: 13px; color: var(--ink); opacity: 0.85;
 }
 .ring__fish { position: fixed; left: 0; top: 0; width: 120px; pointer-events: none; z-index: 30; will-change: transform; }
 

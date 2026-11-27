@@ -27,6 +27,7 @@
   --f-outline: 'Barber Outline', 'Barber', 'Arial Black', sans-serif;
   --f-dot: 'Parasitype', 'Courier New', monospace;
   --f-text: 'Finesse', Georgia, serif;
+  --f-mono: 'Courier New', ui-monospace, Menlo, Consolas, monospace; /* labels, code, error text */
 
   --t-xs: 0.8125rem;                        /* 13 */
   --t-s: 1.0625rem;                         /* 17 */

@@ -45,14 +45,14 @@ body[data-era='ring'] .hud__home { opacity: 0; pointer-events: none; transform: 
 .hud__dot:hover { transform: scale(1.4); }
 .hud__tip {
   position: absolute; right: calc(100% + 10px); top: 50%; transform: translateY(-50%);
-  font-size: 11px; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity var(--d-fast);
+  font-size: 13px; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity var(--d-fast);
 }
 .hud__dot:hover .hud__tip, .hud__dot:focus-visible .hud__tip { opacity: 1; }
 
 .roomtag {
   position: fixed; z-index: var(--z-hud); pointer-events: none;
   left: max(var(--s-5), env(safe-area-inset-left, 0px)); bottom: calc(var(--s-4) + env(safe-area-inset-bottom, 0px));
-  color: var(--e-fg); opacity: 0.8; font-size: 11px;
+  color: var(--e-fg); background: var(--e-bg); padding: 4px 8px; font-size: 13px;
 }
 .progress {
   position: fixed; left: 0; bottom: 0; z-index: var(--z-hud); width: 100%; height: 3px;
@@ -71,7 +71,7 @@ body[data-era='ring'] .hud__home { opacity: 0; pointer-events: none; transform: 
 .cursor[data-state='enter'] { width: 96px; height: 96px; margin: -48px 0 0 -48px; border-style: solid; }
 .cursor[data-state='enter']::after {
   content: 'enter'; position: absolute; inset: 0; display: grid; place-items: center;
-  font: 11px var(--f-dot); letter-spacing: var(--track-label); text-transform: uppercase; color: #fff;
+  font: 700 13px var(--f-mono); letter-spacing: var(--track-label); text-transform: uppercase; color: #fff;
 }
 .cursor.is-down { transform: scale(0.85); }
 
@@ -84,7 +84,7 @@ body[data-era='ring'] .hud__home { opacity: 0; pointer-events: none; transform: 
   transition: background var(--d-fast), color var(--d-fast);
 }
 .btn:hover { background: var(--e-fg); color: var(--e-bg); }
-.btn--dot { font-family: var(--f-dot); font-size: var(--t-xs); letter-spacing: var(--track-label); border-style: dotted; }
+.btn--dot { font-family: var(--f-mono); font-weight: 700; font-size: var(--t-xs); letter-spacing: var(--track-label); border-style: dotted; }
 
 /* ---------- responsive picture ---------- */
 picture { display: block; overflow: hidden; }

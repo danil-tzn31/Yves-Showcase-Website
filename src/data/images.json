@@ -208,6 +208,26 @@
     ],
     "color": "#656047"
   },
+  "Nail5": {
+    "era": "nail",
+    "ratio": 0.9948,
+    "widths": [
+      640,
+      1280,
+      2048
+    ],
+    "color": "#212623"
+  },
+  "Nail6": {
+    "era": "nail",
+    "ratio": 0.9935,
+    "widths": [
+      640,
+      1280,
+      2048
+    ],
+    "color": "#111919"
+  },
   "SoftError1": {
     "era": "soft",
     "ratio": 0.667,

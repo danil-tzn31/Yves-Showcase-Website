@@ -36,12 +36,10 @@
   padding: 10px 0; background: var(--soft-ink); color: var(--soft-a);
   font: 700 clamp(18px, 2.4vmin, 28px)/1 var(--f-mono); text-transform: uppercase; letter-spacing: 0.08em; white-space: nowrap;
 }
-.se-tape span { flex: none; padding-right: 0.6em; animation: se-tape 40s linear infinite; }
+.se-tape span { flex: none; padding-right: 0.6em; }
 .se-tape--1 { top: 12%; rotate: -7deg; }
 .se-tape--2 { top: 68%; rotate: 5deg; background: #fff; color: var(--soft-ink); }
-.se-tape--2 span { animation-direction: reverse; }
 .se-tape--3 { top: 92%; rotate: -3deg; background: var(--soft-b); color: var(--soft-ink); }
-@keyframes se-tape { to { transform: translateX(-100%); } }
 
 /* ---------- windows ---------- */
 .se-win {

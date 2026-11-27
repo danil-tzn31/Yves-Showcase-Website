@@ -98,6 +98,16 @@
     ],
     "color": "#48405a"
   },
+  "Idid8": {
+    "era": "idid",
+    "ratio": 0.7058,
+    "widths": [
+      640,
+      1280,
+      2048
+    ],
+    "color": "#c2b7be"
+  },
   "Loop1": {
     "era": "loop",
     "ratio": 0.7041,
@@ -137,6 +147,26 @@
       2048
     ],
     "color": "#a2959e"
+  },
+  "Loop5": {
+    "era": "loop",
+    "ratio": 0.6947,
+    "widths": [
+      640,
+      1280,
+      2048
+    ],
+    "color": "#c19f88"
+  },
+  "Loop6": {
+    "era": "loop",
+    "ratio": 0.6965,
+    "widths": [
+      640,
+      1280,
+      2048
+    ],
+    "color": "#7aaec9"
   },
   "Nail1": {
     "era": "nail",

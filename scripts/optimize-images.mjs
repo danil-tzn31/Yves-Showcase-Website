@@ -1,20 +1,28 @@
 // Turns the original photos into AVIF + WebP at a few widths and writes a manifest.
 // Usage: npm run images   (SRC=/path/to/photos npm run images to override the source folder)
-import { readdir, mkdir, writeFile } from 'node:fs/promises'
+// Photos already in the manifest are skipped; FORCE=1 npm run images redoes everything.
+import { readdir, mkdir, writeFile, readFile } from 'node:fs/promises'
+import { existsSync } from 'node:fs'
 import path from 'node:path'
 import sharp from 'sharp'
 
 const SRC = process.env.SRC || 'yves media resources'
 const OUT = 'public/img'
 const WIDTHS = [640, 1280, 2048]
-const ERA_OF = { Loop: 'loop', Idid: 'idid', SoftError: 'soft', Nail: 'nail', CandA: 'cna' }
+const ERA_OF = { loop: 'loop', idid: 'idid', softerror: 'soft', nail: 'nail', canda: 'cna' }
+const PREFIX = { loop: 'Loop', idid: 'Idid', softerror: 'SoftError', nail: 'Nail', canda: 'CandA' }
 
 const files = (await readdir(SRC)).filter(f => /^(Loop|Idid|SoftError|Nail|CandA)\d+\.jpe?g$/i.test(f)).sort()
-const manifest = {}
+const MANIFEST = 'src/data/images.json'
+const manifest = !process.env.FORCE && existsSync(MANIFEST) ? JSON.parse(await readFile(MANIFEST, 'utf8')) : {}
 
 for (const file of files) {
-  const name = file.replace(/\.jpe?g$/i, '')
-  const era = ERA_OF[name.replace(/\d+$/, '')]
+  // normalise the prefix so idid7.jpg and Idid7.jpg both become Idid7
+  const raw = file.replace(/\.jpe?g$/i, '')
+  const key = raw.replace(/\d+$/, '').toLowerCase()
+  const name = PREFIX[key] + raw.match(/\d+$/)[0]
+  const era = ERA_OF[key]
+  if (manifest[name]) continue
   const dir = path.join(OUT, era)
   await mkdir(dir, { recursive: true })
 
@@ -38,5 +46,6 @@ for (const file of files) {
   console.log(`${name}: ${widths.join(', ')}`)
 }
 
-await writeFile('src/data/images.json', JSON.stringify(manifest, null, 2) + '\n')
+const sorted = Object.fromEntries(Object.entries(manifest).sort(([a], [b]) => a.localeCompare(b, 'en', { numeric: true })))
+await writeFile(MANIFEST, JSON.stringify(sorted, null, 2) + '\n')
 console.log(`\n${files.length} photos -> ${OUT}`)

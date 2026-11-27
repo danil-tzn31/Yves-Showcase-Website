@@ -7,7 +7,8 @@ import '../styles/loop.css'
 
 const era = byId.loop
 const FISH = `${import.meta.env.BASE_URL}img/goldfish.png`
-const PHOTOS = ['Loop1', 'Loop2', 'Loop3', 'Loop4']
+// one photo per track: Diorama, Loop, Afterglow, Goldfish
+const PHOTOS = ['Loop1', 'Loop6', 'Loop4', 'Loop5']
 
 /*
  * Room 1 · Loop (2024). Vertical scroll, every section full-bleed.
@@ -57,9 +58,9 @@ export function createLoop() {
 
           <section class="lp-rows" aria-label="Photos">
             ${band(['diorama', 'loop', 'afterglow', 'goldfish'], 'lp-band--a')}
-            ${row(['Loop2', 'Loop4', 'Loop1', 'Loop3'], 'lp-row--a')}
+            ${row(['Loop2', 'Loop6', 'Loop4', 'Loop1', 'Loop5', 'Loop3'], 'lp-row--a')}
             ${band(['lil cherry', 'paix per mil', '2024', 'yves'], 'lp-band--b')}
-            ${row(['Loop3', 'Loop1', 'Loop4', 'Loop2'], 'lp-row--b')}
+            ${row(['Loop5', 'Loop3', 'Loop6', 'Loop2', 'Loop1', 'Loop4'], 'lp-row--b')}
           </section>
 
           <section class="lp-cols" aria-label="Tracklist">

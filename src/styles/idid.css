@@ -3,6 +3,9 @@
 .idid__pin { height: 100svh; overflow: hidden; }
 .idid__track { display: flex; height: 100%; width: max-content; will-change: transform; }
 .id-p { position: relative; height: 100svh; flex: none; overflow: hidden; }
+/* once measured, every panel is placed on the staircase by JS */
+.idid__track.is-laid { display: block; position: relative; }
+.idid__track.is-laid > .id-p { position: absolute; }
 
 .id-hint { position: absolute; right: var(--s-5); bottom: calc(var(--s-7) + env(safe-area-inset-bottom, 0px)); font-size: 13px; }
 

@@ -22,7 +22,8 @@ const reveal = (name, cls = '') => `
   </div>`
 
 /*
- * Room 2 · I Did (2024). Scrolling down moves the room sideways through a pop-art magazine.
+ * Room 2 · I Did (2024). Scrolling moves through a pop-art magazine laid out as a staircase:
+ * mostly sideways along each row, dropping down a floor twice.
  * Halftone photos resolve into colour under the pointer; flowers spin with scroll speed.
  */
 export function createIdid() {
@@ -128,54 +129,95 @@ export function createIdid() {
 
     ctx = gsap.context(() => {
       const q = gsap.utils.selector(el)
-      const distance = () => track.scrollWidth - innerWidth
+      const panels = q('.id-p')
+      // the magazine is laid out as a staircase: long rows read sideways, and twice the page drops down a floor
+      const DROPS = ['id-list', 'id-bloom']
+      let path = [] // camera stops: [x, y]
+      let at = new Map() // panel -> scroll distance when it starts to come into view
 
-      // vertical scroll drives the horizontal track
-      const move = gsap.to(track, {
-        x: () => -distance(),
-        ease: 'none',
+      function layout() {
+        const W = innerWidth
+        const H = innerHeight
+        track.classList.remove('is-laid')
+        panels.forEach(p => (p.style.cssText = ''))
+        const widths = panels.map(p => p.offsetWidth)
+        let x = 0
+        let y = 0
+        let dist = 0
+        path = [[0, 0]]
+        at = new Map()
+        const stop = (nx, ny) => {
+          const [px, py] = path[path.length - 1]
+          dist += Math.abs(nx - px) + Math.abs(ny - py)
+          path.push([nx, ny])
+        }
+        panels.forEach((p, i) => {
+          if (i > 0 && DROPS.some(c => p.classList.contains(c))) {
+            // run to the end of this row, then drop a floor; the next row starts right under the last view
+            stop(x - W, y)
+            at.set(p, dist)
+            y += H
+            x -= W
+            stop(x, y)
+          } else {
+            at.set(p, dist + Math.max(0, x - W - path[path.length - 1][0]))
+          }
+          p.style.cssText = `left:${x}px;top:${y}px;width:${widths[i]}px;z-index:${panels.length - i}`
+          x += widths[i]
+        })
+        stop(x - W, y)
+        track.style.width = `${Math.max(...panels.map((p, i) => parseFloat(p.style.left) + widths[i]))}px`
+        track.style.height = `${y + H}px`
+        track.classList.add('is-laid')
+        return dist
+      }
+
+      let total = layout()
+      const tl = gsap.timeline({
+        defaults: { ease: 'none' },
         scrollTrigger: {
           trigger: q('.idid__pin')[0],
           start: 'top top',
-          end: () => `+=${distance()}`,
+          end: () => `+=${total}`,
           pin: true,
           scrub: reducedMotion ? true : 0.8,
           invalidateOnRefresh: true,
+          onRefreshInit: () => (total = layout()),
           onUpdate: s => {
             setProgress(s.progress)
             if (!reducedMotion) spin(s.getVelocity())
           }
         }
       })
+      // the camera: one leg per stop, each as long as the distance it covers, so the speed never changes
+      for (let i = 1; i < path.length; i++) {
+        const k = i
+        const len = Math.abs(path[k][0] - path[k - 1][0]) + Math.abs(path[k][1] - path[k - 1][1])
+        tl.to(track, { x: () => -path[k][0], y: () => -path[k][1], duration: len || 1 })
+      }
 
       if (reducedMotion) return
 
       gsap.from(q('.id-title__word span'), { yPercent: 110, duration: 1.1, ease: 'expo.out', stagger: 0.1, delay: 0.3 })
       gsap.from(q('.id-title__photo'), { clipPath: 'inset(0 0 100% 0)', duration: 1.3, ease: 'expo.inOut', delay: 0.2 })
 
-      // elements that move faster than the track, keyed to their own panel
-      const along = (target, vars, panel) =>
-        gsap.to(target, { ...vars, ease: 'none', scrollTrigger: { trigger: panel, containerAnimation: move, start: 'left right', end: 'right left', scrub: true } })
-
-      along(q('.id-pair__word'), { xPercent: -60 }, q('.id-pair')[0])
-      q('.id-spread__img').forEach(img => along(img.querySelector('img'), { xPercent: 8 }, img.parentElement))
-
-      gsap.from(q('.id-list__row'), {
-        xPercent: 40,
-        opacity: 0,
-        stagger: 0.08,
-        duration: 0.9,
-        ease: 'expo.out',
-        scrollTrigger: { trigger: q('.id-list')[0], containerAnimation: move, start: 'left 70%' }
+      // things that move faster than the page, across the time their panel is on screen
+      const span = p => p.offsetWidth + innerWidth
+      tl.fromTo(q('.id-pair__word'), { xPercent: 0 }, { xPercent: -60, duration: span(q('.id-pair')[0]) }, at.get(q('.id-pair')[0]))
+      q('.id-spread').forEach(sp => tl.fromTo(sp.querySelector('img'), { xPercent: 0 }, { xPercent: 8, duration: span(sp) }, at.get(sp)))
+      // along a row, each panel is tucked behind the one before it and slides out from under it,
+      // like the next page pulled out from behind the one you're looking at
+      const W = innerWidth
+      panels.forEach((p, i) => {
+        if (i === 0 || DROPS.some(c => p.classList.contains(c))) return
+        const pw = p.offsetWidth
+        // it always stays ahead of the screen's right edge, so nothing behind it ever shows
+        tl.fromTo(p, { x: -pw }, { x: 0, duration: Math.min(pw, W) * 0.8, ease: 'power1.out' }, at.get(p))
       })
-      gsap.from(q('.id-bloom .id-flower'), {
-        scale: 0,
-        rotation: -180,
-        stagger: { each: 0.05, from: 'random' },
-        duration: 0.9,
-        ease: 'back.out(1.7)',
-        scrollTrigger: { trigger: q('.id-bloom')[0], containerAnimation: move, start: 'left 75%' }
-      })
+
+      // the tracklist and the bloom arrive as the page drops onto them
+      tl.from(q('.id-list__row'), { xPercent: 40, opacity: 0, stagger: innerHeight * 0.08, duration: innerHeight * 0.5, ease: 'expo.out' }, at.get(q('.id-list')[0]) + innerHeight * 0.3)
+      tl.from(q('.id-bloom .id-flower'), { scale: 0, rotation: -180, stagger: { each: innerHeight * 0.03, from: 'random' }, duration: innerHeight * 0.5, ease: 'back.out(1.7)' }, at.get(q('.id-bloom')[0]) + innerHeight * 0.2)
     }, el)
 
     document.fonts.ready.then(() => ScrollTrigger.refresh())

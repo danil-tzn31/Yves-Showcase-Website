@@ -289,9 +289,9 @@ export function createNail() {
       const last = q('.nl-pane--glass[data-i="3"]')[0]
       tl.to(last.querySelector('.nl-track'), { opacity: 0, duration: 0.15 }, t4 + 0.25)
         .fromTo(last, { x: 0 }, { keyframes: { x: [0, -7, 5, -3, 1, 0] }, duration: 0.12 }, t4)
-        .fromTo(q('.nl-impact'), { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.06 }, t4)
+        .fromTo(q('.nl-impact'), { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.06, immediateRender: false }, t4)
         // the cracks race outward from the hit
-        .fromTo(q('.nl-cracks'), { '--cr': '0vmax' }, { '--cr': '160vmax', duration: 0.3, ease: 'power2.out' }, t4 + 0.01)
+        .fromTo(q('.nl-cracks'), { '--cr': '-4vmax', opacity: 1 }, { '--cr': '160vmax', duration: 0.3, ease: 'power2.out', immediateRender: false }, t4 + 0.01)
       // the glass is now in pieces: swap the pane for shards, each nudged and lit a little differently
       const shards = q('.nl-shard')
       tl.set(q('.nl-shards'), { opacity: 1 }, t4 + 0.3)

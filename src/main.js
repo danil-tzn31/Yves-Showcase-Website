@@ -10,9 +10,10 @@ import { initCursor } from './ui/cursor.js'
 import { initHud } from './ui/hud.js'
 import { createRing } from './rooms/ring.js'
 import { createLoop } from './rooms/loop.js'
+import { createIdid } from './rooms/idid.js'
 import { createPlaceholder } from './rooms/placeholder.js'
 
-const built = { loop: createLoop }
+const built = { loop: createLoop, idid: createIdid }
 
 register(createRing())
 ERAS.forEach(e => register(built[e.id] ? built[e.id]() : createPlaceholder(e.id)))

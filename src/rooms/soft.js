@@ -130,15 +130,24 @@ export function createSoft() {
     el.querySelectorAll('.se-win').forEach(win => {
       const w = WINDOWS[win.dataset.i]
       if (win.dataset.moved) return
-      win.style.left = `${w.x * W - win.offsetWidth / 2}px`
-      win.style.top = `${w.y * H - win.offsetHeight / 2}px`
+      // keep every window fully on the floor, with room for its shadow
+      const m = 48
+      win.style.left = `${Math.min(W - win.offsetWidth - m, Math.max(m, w.x * W - win.offsetWidth / 2))}px`
+      win.style.top = `${Math.min(H - win.offsetHeight - m, Math.max(m, w.y * H - win.offsetHeight / 2))}px`
     })
     clampCam()
   }
 
+  const barH = () => el.querySelector('.se-bar').offsetHeight
+
+  // the hint fades away once you start moving around
+  const hideHint = () => el.querySelector('.se-hint').classList.add('is-gone')
+
   function clampCam() {
     cam.tx = Math.min(0, Math.max(innerWidth - W, cam.tx))
-    cam.ty = Math.min(0, Math.max(innerHeight - H, cam.ty))
+    if (cam.tx !== cam.x || cam.ty !== cam.y) hideHint()
+    // the taskbar covers the bottom of the screen, so the floor can scroll up past it
+    cam.ty = Math.min(0, Math.max(innerHeight - barH() - H, cam.ty))
   }
 
   function winEvents(win) {
@@ -329,15 +338,15 @@ export function createSoft() {
     cam.y += (cam.ty - cam.y) * k
     stage.style.transform = `translate3d(${cam.x}px, ${cam.y}px, 0)`
     const px = -cam.x / (W - innerWidth || 1)
-    const py = -cam.y / (H - innerHeight || 1)
+    const py = -cam.y / (H - innerHeight + barH() || 1)
     setProgress((px + py) / 2)
-    mapView.style.cssText = `left:${(-cam.x / W) * 100}%;top:${(-cam.y / H) * 100}%;width:${(innerWidth / W) * 100}%;height:${(innerHeight / H) * 100}%`
+    mapView.style.cssText = `left:${(-cam.x / W) * 100}%;top:${(-cam.y / H) * 100}%;width:${(innerWidth / W) * 100}%;height:${((innerHeight - barH()) / H) * 100}%`
   }
 
   function enter() {
     layout()
     cam.tx = cam.x = -(W - innerWidth) / 2
-    cam.ty = cam.y = -(H - innerHeight) / 2
+    cam.ty = cam.y = -(H - innerHeight + barH()) / 2
     gsap.ticker.add(frame)
     if (reducedMotion) return
     // windows pop up like a cascade of system errors

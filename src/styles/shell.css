@@ -92,3 +92,34 @@ body[data-era='ring'] .hud__home { opacity: 0; pointer-events: none; transform: 
 /* ---------- responsive picture ---------- */
 picture { display: block; overflow: hidden; }
 picture img { width: 100%; height: 100%; object-fit: cover; }
+
+/* ---------- era transitions (src/ui/transitions.js) ---------- */
+.tx { position: fixed; inset: 0; z-index: var(--z-wipe); pointer-events: none; overflow: hidden; }
+.tx canvas { display: block; width: 100%; height: 100%; }
+
+/* Loop: the tide, three layers of water rolling at different speeds */
+.tx-sea { position: absolute; inset: 0; }
+.tx-wave { position: absolute; left: 0; bottom: 100%; width: 200%; height: 7vh; margin-bottom: -1px; }
+.tx-sea--back { background: #2a6fae; } .tx-sea--back .tx-wave { fill: #2a6fae; height: 9vh; }
+.tx-sea--mid { background: linear-gradient(180deg, var(--loop-b), #1f5c94); } .tx-sea--mid .tx-wave { fill: var(--loop-b); }
+.tx-sea--front { background: linear-gradient(180deg, rgb(140 200 240 / 0.55), rgb(62 143 208 / 0.35)); pointer-events: none; }
+.tx-sea--front .tx-wave { fill: rgb(140 200 240 / 0.55); height: 5vh; }
+.tx-fish { position: absolute; left: 0; top: 0; width: var(--w); }
+
+/* Soft Error: the terminal */
+.tx-term {
+  position: absolute; inset: 0; padding: max(9vh, 64px) max(6vw, 20px); background: var(--soft-ink); color: #7fe08f;
+  background-image: repeating-linear-gradient(0deg, rgb(0 0 0 / 0.22) 0 1px, transparent 1px 3px);
+}
+.tx-term__out { margin: 0; font: 700 clamp(15px, 1.9vw, 24px)/1.6 var(--f-mono); white-space: pre-wrap; text-shadow: 0 0 8px rgb(127 224 143 / 0.6); }
+.tx-term__caret { animation: blink 0.8s steps(1) infinite; }
+
+/* Nail: a pane of dark glass, its line of light, and the crack that splits it */
+.tx--mirror { background: none; }
+.tx-glass { position: absolute; inset: 0; overflow: hidden; background: linear-gradient(115deg, #0b0b0b, #040404 45%, #101010 60%, #050505); will-change: transform; }
+.tx-glass--l { transform-origin: 30% 100%; }
+.tx-glass--r { transform-origin: 70% 100%; }
+.tx-sheen { position: absolute; inset: -10% 30%; background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 0.08) 45%, rgb(255 255 255 / 0.16) 50%, rgb(255 255 255 / 0.08) 55%, transparent 70%); }
+.tx-crack { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tx-crack polyline { fill: none; stroke: #fff; stroke-width: 2.5; vector-effect: non-scaling-stroke; stroke-linejoin: miter; filter: drop-shadow(0 0 6px rgb(255 255 255 / 0.8)); }
+.tx-line { position: absolute; top: 0; bottom: 0; width: 2px; translate: -50% 0; background: #fff; box-shadow: 0 0 18px 4px rgb(255 255 255 / 0.6); opacity: 0; }

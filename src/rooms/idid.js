@@ -158,7 +158,6 @@ export function createIdid() {
         gsap.to(target, { ...vars, ease: 'none', scrollTrigger: { trigger: panel, containerAnimation: move, start: 'left right', end: 'right left', scrub: true } })
 
       along(q('.id-pair__word'), { xPercent: -60 }, q('.id-pair')[0])
-      along(q('.id-dim__word'), { yPercent: -30 }, q('.id-dim')[0])
       q('.id-spread__img').forEach(img => along(img.querySelector('img'), { xPercent: 8 }, img.parentElement))
 
       gsap.from(q('.id-list__row'), {

@@ -73,16 +73,9 @@
 .nl-poster__paper {
   position: absolute; inset: 0; overflow: hidden; background: #0b0b0b;
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.5);
-  clip-path: polygon(0 0, 100% 0, 100% 91%, 96% 94%, 98% 97%, 93% 100%, 0 100%, 0 12%, 2% 9%, 0 6%);
 }
-.nl-poster__paper::after {
-  content: ''; position: absolute; inset: 0; pointer-events: none;
-  background:
-    linear-gradient(94deg, transparent 31%, rgb(255 255 255 / 0.09) 32%, rgb(0 0 0 / 0.18) 33%, transparent 35%),
-    linear-gradient(4deg, transparent 58%, rgb(255 255 255 / 0.07) 59%, rgb(0 0 0 / 0.16) 60%, transparent 62%),
-    linear-gradient(-38deg, transparent 76%, rgb(0 0 0 / 0.14) 77%, transparent 79%),
-    radial-gradient(ellipse at 50% 45%, transparent 55%, rgb(0 0 0 / 0.35) 100%);
-}
+
+.nl-poster__paper::after { content: ''; position: absolute; inset: 0; pointer-events: none; }
 /* each poster is printed differently */
 .nl-poster__num { position: absolute; z-index: 1; font: 400 min(16svh, 18vw)/0.8 'Barber', 'Arial Black', sans-serif; }
 .nl-poster__info { position: absolute; z-index: 1; font: 700 15px/1.25 var(--f-mono); letter-spacing: 0.06em; text-transform: uppercase; }
@@ -153,7 +146,7 @@
 }
 .nl-flyer__tab + .nl-flyer__tab { border-left: 2px dashed #0b0b0b; }
 /* one tab already taken, the way they always are */
-.nl-flyer__tab:last-child { rotate: 4deg; translate: 2px 6px; box-shadow: 0 2px 3px rgb(0 0 0 / 0.35); }
+.nl-flyer__tab:last-child { rotate: 4deg; translate: 2px 6px; box-shadow: 0 2px 3px rgb(0 0 0 / 0.16); }
 .nl-flyer__tab:hover, .nl-flyer__tab:focus-visible { background: var(--nail-a); color: #fff; }
 
 @media (max-width: 700px) {
@@ -198,3 +191,18 @@
 .nl-scrap--run i { font: 700 13px/1 var(--f-mono); font-style: normal; background: #f3efe6; color: #0b0b0b; padding: 2px 3px; }
 .nl-scrap--torn { background: #d9d3c4; box-shadow: none; }
 .nl-scrap--sticker { width: auto; height: auto; padding: 6px 9px; border-radius: 5px; font: 700 14px/1 var(--f-mono); text-transform: uppercase; z-index: 1; opacity: 1; }
+
+/* every poster is on its own paper: a different grain on each (creases and tears are drawn per poster in nail.js) */
+.v-bleed::after { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' seed='2'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.48 0 0 0 0 0.44 0 0 0 0.35 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23p)'/%3E%3C/svg%3E"), radial-gradient(ellipse at 50% 45%, transparent 55%, rgb(0 0 0 / 0.1) 100%); }
+.v-red::after { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.4' numOctaves='2' seed='5'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.48 0 0 0 0 0.44 0 0 0 0.45 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23p)'/%3E%3C/svg%3E"), radial-gradient(ellipse at 50% 45%, transparent 55%, rgb(0 0 0 / 0.3) 100%); }
+.v-bw::after { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.55' numOctaves='2' seed='8'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.48 0 0 0 0 0.44 0 0 0 0.3 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23p)'/%3E%3C/svg%3E"), radial-gradient(ellipse at 50% 45%, transparent 55%, rgb(0 0 0 / 0.3) 100%); }
+.v-cream::after { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.9' numOctaves='2' seed='11'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.48 0 0 0 0 0.44 0 0 0 0.4 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23p)'/%3E%3C/svg%3E"), radial-gradient(ellipse at 50% 45%, transparent 55%, rgb(0 0 0 / 0.3) 100%); }
+.v-black::after { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='2' seed='14'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.48 0 0 0 0 0.44 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23p)'/%3E%3C/svg%3E"), radial-gradient(ellipse at 50% 45%, transparent 55%, rgb(0 0 0 / 0.3) 100%); }
+.nl-poster__paper::after { z-index: 2; }
+.nl-wear { position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.nl-wear .fold-hi { stroke: rgb(255 255 255 / 0.1); }
+.nl-wear .fold-lo { stroke: rgb(0 0 0 / 0.35); }
+.nl-wear .wr-hi { stroke: rgb(255 255 255 / 0.06); fill: none; }
+.nl-wear .wr-lo { stroke: rgb(0 0 0 / 0.3); fill: none; }
+.nl-wear .rim { fill: none; stroke: #efe9da; }
+.nl-wear path, .nl-wear line { vector-effect: non-scaling-stroke; stroke-linecap: round; }

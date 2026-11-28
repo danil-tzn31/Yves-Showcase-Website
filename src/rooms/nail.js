@@ -96,6 +96,7 @@ export function createNail() {
     track = el.querySelector('.nl-wall__track')
     can = el.querySelector('.nl-can')
     paint = can.getContext('2d')
+    wear()
 
     stage.addEventListener('pointermove', e => {
       if (e.target.closest('a')) return (spray.last = null)
@@ -108,6 +109,99 @@ export function createNail() {
   const wallWidth = () => {
     const end = track.querySelector('.nl-end')
     return end.offsetLeft + end.offsetWidth
+  }
+
+  /* ---------- wear: how each poster was folded, pasted and torn ---------- */
+  // folds: where it was folded to carry (v = vertical line at x, h = horizontal at y), tears: small rips [side 0-3 = top/right/bottom/left, position along it]
+  const WEAR = {
+    bleed: { folds: [['v', 0.5]], tears: [[2, 0.72], [1, 0.18]] },
+    red: { folds: [['v', 0.5], ['h', 0.5]], tears: [[3, 0.8], [0, 0.4]] },
+    bw: { folds: [['h', 1 / 3], ['h', 2 / 3]], tears: [[1, 0.6], [2, 0.25], [0, 0.85]] },
+    cream: { folds: [['h', 0.5]], tears: [[0, 0.2], [3, 0.45]] },
+    black: { folds: [['v', 0.5], ['h', 1 / 3], ['h', 2 / 3]], tears: [[2, 0.5], [1, 0.82]] }
+  }
+  function wear() {
+    el.querySelectorAll('.nl-poster__paper').forEach((paper, k) => {
+      const v = [...paper.classList].find(c => c.startsWith('v-'))?.slice(2)
+      const cfg = WEAR[v]
+      if (!cfg) return
+      // the hero is the same print as It but went up on its own; posters copied for the rip share a seed
+      const hero = paper.closest('.nl-poster--hero')
+      let seed = (v.length * 97 + (hero ? 13 : 0)) % 2147483646 + 1
+      const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+      const f = n => n.toFixed(2)
+      let svg = ''
+
+      // folds: a soft band of shade then light where the paper was creased, no hard line
+      const gid = `nlf${k}${hero ? 'h' : ''}`
+      svg += `<defs>${['v', 'h'].map(dir => `<linearGradient id="${gid}${dir}" x1="0" y1="0" x2="${dir === 'v' ? 1 : 0}" y2="${dir === 'v' ? 0 : 1}">` +
+        '<stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="0.42" stop-color="#000" stop-opacity="0.09"/>' +
+        '<stop offset="0.52" stop-color="#fff" stop-opacity="0.07"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>').join('')}</defs>`
+      cfg.folds.forEach(([dir, at]) => {
+        const c = at * 100 + (rnd() - 0.5) * 0.6
+        svg += dir === 'v'
+          ? `<rect x="${f(c - 1.6)}" y="0" width="3.2" height="100" fill="url(#${gid}v)"/>`
+          : `<rect x="0" y="${f(c - 1.2)}" width="100" height="2.4" fill="url(#${gid}h)"/>`
+      })
+
+      // brush wrinkles: short ripples pushed in from the edges when the paste was brushed out
+      for (let i = 0; i < 6; i++) {
+        const side = Math.floor(rnd() * 4)
+        const t = 10 + rnd() * 80
+        const len = 6 + rnd() * 10
+        const [x0, y0, dx, dy] = [[t, 0, 0, 1], [100, t, -1, 0], [t, 100, 0, -1], [0, t, 1, 0]][side]
+        const skew = (rnd() - 0.5) * 0.6
+        const p0 = [x0, y0]
+        const p1 = [x0 + dx * len * 0.5 + dy * skew * len * 0.4 + (rnd() - 0.5) * 2, y0 + dy * len * 0.5 + dx * skew * len * 0.4 + (rnd() - 0.5) * 2]
+        const p2 = [x0 + dx * len + dy * skew * len, y0 + dy * len + dx * skew * len]
+        const d = o => `M${f(p0[0] + o)} ${f(p0[1] + o)} Q${f(p1[0] + o)} ${f(p1[1] + o)} ${f(p2[0] + o)} ${f(p2[1] + o)}`
+        svg += `<path class="wr-lo" d="${d(0.3)}" stroke-width="1.2"/><path class="wr-hi" d="${d(-0.15)}" stroke-width="1"/>`
+      }
+
+      // the outline stays a rectangle; a few small pieces have been ripped out of the edges
+      // sides: 0 top, 1 right, 2 bottom, 3 left. each bite = [side, where along it, length, depth] in %
+      const bites = (hero ? [[0, 0.3], [2, 0.75]] : cfg.tears).map(([side, at]) => [side, at * 100, 7 + rnd() * 9, 2 + rnd() * 3])
+      const pts = []
+      const rims = []
+      const corner = [[0, 0], [100, 0], [100, 100], [0, 100]]
+      for (let side = 0; side < 4; side++) {
+        const [sx, sy] = corner[side]
+        const [ex, ey] = corner[(side + 1) % 4]
+        const dx = (ex - sx) / 100
+        const dy = (ey - sy) / 100
+        // inward normal for this side
+        const [nx, ny] = [[0, 1], [-1, 0], [0, -1], [1, 0]][side]
+        pts.push([sx, sy])
+        bites.filter(bt => bt[0] === side).sort((p, q) => p[1] - q[1]).forEach(([, at, len, depth]) => {
+          const t0 = Math.max(4, at - len / 2)
+          const t1 = Math.min(96, at + len / 2)
+          const N = 22
+          const rim = []
+          let drift = 0
+          for (let i = 0; i <= N; i++) {
+            const u = i / N
+            // uneven bite: deeper on one side, wandering edge with fibre roughness
+            drift = drift * 0.7 + (rnd() - 0.5) * 0.5
+            const shape = Math.pow(Math.sin(u * Math.PI), 0.6) * (0.75 + 0.5 * u)
+            const d = i && i < N ? Math.max(0.3, depth * shape + drift + (rnd() - 0.5) * 0.35) : 0
+            const t = t0 + (t1 - t0) * u + (i && i < N ? (rnd() - 0.5) * 0.4 : 0)
+            const pt = [sx + dx * t + nx * d, sy + dy * t + ny * d]
+            pts.push(pt)
+            rim.push(pt)
+          }
+          rims.push(rim)
+        })
+      }
+      paper.style.clipPath = `polygon(${pts.map(([x, y]) => `${f(x)}% ${f(y)}%`).join(',')})`
+      // the torn paper shows its white core along each rip
+      rims.forEach(rim => {
+        const d = 'M' + rim.map(([x, y]) => `${f(x)} ${f(y)}`).join(' L')
+        svg += `<path class="rim" d="${d}" stroke-width="3.5" stroke-linejoin="round"/><path class="rim" d="${d}" stroke-width="7" stroke-linejoin="round" opacity="0.3"/>`
+      })
+
+      paper.querySelector('.nl-wear')?.remove()
+      paper.insertAdjacentHTML('beforeend', `<svg class="nl-wear" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${svg}</svg>`)
+    })
   }
 
   /* ---------- the spray can ---------- */

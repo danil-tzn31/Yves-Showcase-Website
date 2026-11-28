@@ -2,7 +2,7 @@
 .idid { --f-display: var(--f-idid); --f-outline: var(--f-idid); }
 .idid { background: var(--idid-bg); color: var(--idid-ink); }
 .idid__scroller { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; }
-.idid__pin { height: 100svh; overflow: hidden; }
+.idid__pin { position: sticky; top: 0; height: 100svh; overflow: hidden; }
 .idid__track { display: flex; height: 100%; width: max-content; will-change: transform; }
 .id-p { position: relative; height: 100svh; flex: none; overflow: hidden; }
 /* once measured, every panel is placed on the staircase by JS */

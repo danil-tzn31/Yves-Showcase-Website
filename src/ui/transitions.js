@@ -27,26 +27,35 @@ const THEMES = {
   loop(swap, { into }) {
     const dir = into ? 1 : -1
     const wave = cls => `<div class="tx-sea ${cls}"><svg class="tx-wave" viewBox="0 0 200 20" preserveAspectRatio="none"><path d="M0 10 C12.5 2 37.5 2 50 10 S87.5 18 100 10 S137.5 2 150 10 S187.5 18 200 10 V20 H0 Z"/></svg></div>`
-    const fish = (k, size) => `<img class="tx-fish tx-fish--${k}" style="--w:${size}" src="${BASE}img/goldfish.webp" alt="">`
+    // each fish is two layers: the outer swims across, the inner bobs and tilts
+    const fish = (k, size) => `<div class="tx-fish tx-fish--${k}" style="--w:${size}"><img src="${BASE}img/goldfish.webp" alt=""></div>`
     const w = layer('tx--water', `${wave('tx-sea--back')}${wave('tx-sea--mid')}${fish(1, 'min(26vw, 200px)')}${fish(2, 'min(14vw, 110px)')}${wave('tx-sea--front')}`)
     const seas = [...w.querySelectorAll('.tx-sea')]
     const waves = [...w.querySelectorAll('.tx-wave')]
-    // the surface keeps rolling the whole time, each layer at its own pace
-    const roll = waves.map((el, i) => gsap.fromTo(el, { xPercent: i === 1 ? -50 : 0 }, { xPercent: i === 1 ? 0 : -50, duration: [3.2, 2.4, 1.9][i], ease: 'none', repeat: -1 }))
-    const f1 = w.querySelector('.tx-fish--1')
-    const f2 = w.querySelector('.tx-fish--2')
+    const [f1, f2] = w.querySelectorAll('.tx-fish')
+    // everything here runs as browser (WAAPI) animations on transform only, so it keeps gliding on the compositor
+    // even while the next room is being built on the main thread mid-way through
+    const EASE3 = 'cubic-bezier(0.65, 0, 0.35, 1)' // power3.inOut
+    const SINE = 'cubic-bezier(0.37, 0, 0.63, 1)' // sine.inOut
+    const anims = []
+    const play = (el, frames, o) => anims.push(el.animate(frames, o))
+    waves.forEach((el, i) => play(el, [{ transform: `translateX(${i === 1 ? -50 : 0}%)` }, { transform: `translateX(${i === 1 ? 0 : -50}%)` }], { duration: [3200, 2400, 1900][i], iterations: Infinity, easing: 'linear' }))
+    // the tide comes in, deep water first ...
+    seas.forEach((el, i) => play(el, [{ transform: 'translateY(110%)' }, { transform: 'translateY(0)' }], { duration: 1400, delay: i * 120, easing: EASE3, fill: 'both' }))
+    // ... and goes back out, front water first
+    seas.slice().reverse().forEach((el, i) => play(el, [{ transform: 'translateY(0)' }, { transform: 'translateY(110%)' }], { duration: 1300, delay: 1950 + i * 100, easing: EASE3, fill: 'forwards' }))
     const from = dir > 0 ? '-30vw' : '115vw'
     const to = dir > 0 ? '115vw' : '-30vw'
-    return gsap.timeline({ onComplete: () => (roll.forEach(r => r.kill()), w.remove()) })
-      // the tide comes in, deep water first
-      .fromTo(seas, { yPercent: 110 }, { yPercent: 0, duration: 1.4, ease: 'power3.inOut', stagger: 0.12 })
-      .fromTo(f1, { x: from, y: '58vh', scaleX: dir }, { x: to, duration: 2.6, ease: 'sine.inOut' }, 0.4)
-      .to(f1, { y: '46vh', rotation: -6 * dir, duration: 0.65, ease: 'sine.inOut', yoyo: true, repeat: 3 }, 0.4)
-      .fromTo(f2, { x: from, y: '30vh', scaleX: dir }, { x: to, duration: 2.3, ease: 'sine.inOut' }, 0.75)
-      .to(f2, { y: '36vh', duration: 0.5, ease: 'sine.inOut', yoyo: true, repeat: 3 }, 0.75)
+    const swim = (el, y, dur, delay) => play(el, [{ transform: `translate(${from}, ${y}) scaleX(${dir})` }, { transform: `translate(${to}, ${y}) scaleX(${dir})` }], { duration: dur, delay, easing: SINE, fill: 'both' })
+    const bob = (el, dy, rot, dur, delay) => play(el.firstElementChild, [{ transform: 'translateY(0) rotate(0deg)' }, { transform: `translateY(${dy}) rotate(${rot}deg)` }], { duration: dur, delay, easing: SINE, iterations: 4, direction: 'alternate', fill: 'both' })
+    swim(f1, '58vh', 2600, 400)
+    bob(f1, '-12vh', -6, 650, 400)
+    swim(f2, '30vh', 2300, 750)
+    bob(f2, '6vh', 0, 500, 750)
+    // gsap only keeps time: it swaps the room while the water covers the screen, then cleans up
+    return gsap.timeline({ onComplete: () => (anims.forEach(a => a.cancel()), w.remove()) })
       .add(swap, 1.75)
-      // and goes back out, front water first
-      .to(seas.slice().reverse(), { yPercent: 110, duration: 1.3, ease: 'power3.inOut', stagger: 0.1 }, 1.95)
+      .to({}, { duration: 0.05 }, 3.45)
   },
 
   idid(swap, { x, y }) {

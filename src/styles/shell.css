@@ -104,7 +104,8 @@ picture img { width: 100%; height: 100%; object-fit: cover; }
 .tx-sea--mid { background: linear-gradient(180deg, var(--loop-b), #1f5c94); } .tx-sea--mid .tx-wave { fill: var(--loop-b); }
 .tx-sea--front { background: linear-gradient(180deg, rgb(140 200 240 / 0.55), rgb(62 143 208 / 0.35)); pointer-events: none; }
 .tx-sea--front .tx-wave { fill: rgb(140 200 240 / 0.55); height: 5vh; }
-.tx-fish { position: absolute; left: 0; top: 0; width: var(--w); }
+.tx-fish { position: absolute; left: 0; top: 0; width: var(--w); will-change: transform; }
+.tx-fish img { display: block; width: 100%; will-change: transform; }
 
 /* Soft Error: the terminal */
 .tx-term {

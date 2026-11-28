@@ -37,6 +37,7 @@ export function createIdid() {
   function mount() {
     el.innerHTML = `
       <div class="idid__scroller">
+       <div class="idid__run">
         <div class="idid__pin">
           <div class="idid__track">
 
@@ -94,6 +95,7 @@ export function createIdid() {
 
           </div>
         </div>
+       </div>
       </div>
     `
     scroller = el.querySelector('.idid__scroller')
@@ -175,17 +177,21 @@ export function createIdid() {
         return dist
       }
 
+      // the stage stays put with CSS sticky (smooth on phones, where a scripted pin shakes during touch scrolling);
+      // its parent is made tall enough to scroll the whole camera path
+      const runway = scroller.firstElementChild
+      const fit = () => { runway.style.height = `${innerHeight + total}px` }
       let total = layout()
+      fit()
       const tl = gsap.timeline({
         defaults: { ease: 'none' },
         scrollTrigger: {
-          trigger: q('.idid__pin')[0],
+          trigger: runway,
           start: 'top top',
           end: () => `+=${total}`,
-          pin: true,
           scrub: reducedMotion ? true : 0.8,
           invalidateOnRefresh: true,
-          onRefreshInit: () => (total = layout()),
+          onRefreshInit: () => { total = layout(); fit() },
           onUpdate: s => {
             setProgress(s.progress)
             if (!reducedMotion) spin(s.getVelocity())

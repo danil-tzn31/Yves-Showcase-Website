@@ -202,7 +202,7 @@ export function createLoop() {
       gsap.from(q('.lp-gate__meta, .lp-gate__dots'), { opacity: 0, y: 12, duration: 0.8, stagger: 0.1, delay: 0.8 })
       gsap.timeline({
         defaults: { ease: 'none' },
-        scrollTrigger: { trigger: q('.lp-gate')[0], start: 'top top', end: 'bottom bottom', scrub: 0.5, pin: q('.lp-gate__stage')[0], invalidateOnRefresh: true }
+        scrollTrigger: { trigger: q('.lp-gate')[0], start: 'top top', end: 'bottom bottom', scrub: 0.5, invalidateOnRefresh: true }
       })
         .to(q('.lp-gate__meta, .lp-gate__dots, .lp-hint'), { opacity: 0, duration: 0.15 }, 0)
         .fromTo(q('.lp-gate__wall'), { scale: 1 }, { scale: 60, transformOrigin: () => gateOrigin(), duration: 1, ease: 'power2.in' }, 0)

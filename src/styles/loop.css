@@ -13,7 +13,7 @@
 
 /* ---------- 1. gate: LOOP cut out of the wall ---------- */
 .lp-gate { height: 360svh; position: relative; }
-.lp-gate__stage { position: relative; height: 100svh; overflow: hidden; }
+.lp-gate__stage { position: sticky; top: 0; height: 100svh; overflow: hidden; }
 .lp-gate__photo { position: absolute; inset: 0; background: center / cover no-repeat var(--loop-cream); will-change: transform; }
 .lp-gate__wall { position: absolute; inset: 0; width: 100%; height: 100%; will-change: transform; }
 .lp-gate__fill { fill: var(--loop-bg); }

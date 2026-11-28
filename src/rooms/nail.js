@@ -329,7 +329,7 @@ export function createNail() {
 
       const tl = gsap.timeline({
         defaults: { ease: 'none' },
-        scrollTrigger: { trigger: q('.nl-run')[0], start: 'top top', end: 'bottom bottom', scrub: 0.35, pin: stage, onUpdate: s => setProgress(s.progress) }
+        scrollTrigger: { trigger: q('.nl-run')[0], start: 'top top', end: 'bottom bottom', scrub: 0.35, onUpdate: s => setProgress(s.progress) }
       })
 
       // the walk: along the wall to Break It, a stop, then on to the end

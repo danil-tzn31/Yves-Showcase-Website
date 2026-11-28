@@ -4,7 +4,7 @@
 
 /* one wall, walked sideways on a pinned stage */
 .nl-run { height: 950svh; }
-.nl-stage { position: relative; height: 100svh; overflow: hidden; background: #141413; }
+.nl-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; background: #141413; }
 .nl-stage::after {
   content: ''; position: absolute; inset: 0; z-index: 10; pointer-events: none;
   background: radial-gradient(ellipse at 50% 50%, transparent 55%, rgb(0 0 0 / 0.55) 100%);
@@ -128,7 +128,13 @@
 .nl-sticker--red { background: var(--nail-a); color: #fff; }
 .nl-sticker--white { background: #ece8dd; color: #0b0b0b; }
 .nl-sticker--black { background: #0b0b0b; color: var(--nail-ink); border: 2px solid var(--nail-ink); }
-.nl-sticker--feat { background: var(--nail-a); color: #fff; text-transform: none; font-size: 17px; right: -5%; top: 16%; rotate: 4deg; }
+.nl-sticker--feat { /* the classic 'hello my name is' street sticker, the name tagged in marker */
+  display: flex; flex-direction: column; padding: 0; overflow: hidden; border-radius: 8px; background: #f3efe6; border: 3px solid var(--nail-a);
+  right: -5%; top: 16%; rotate: 4deg; text-transform: none; letter-spacing: 0;
+}
+.nl-poster--track[data-i='2'] .nl-sticker--feat { right: auto; left: -6%; top: 40%; rotate: -7deg; } /* Nail: slapped over the left edge instead */
+.nl-sticker--feat b { padding: 6px 12px 5px; background: var(--nail-a); color: #fff; font: 700 14px/1 var(--f-mono); letter-spacing: 0.1em; text-transform: uppercase; text-align: center; }
+.nl-sticker--feat i { padding: 8px 14px 10px; color: #111; font: 400 30px/1 var(--f-nail); font-style: normal; text-align: center; rotate: -3deg; }
 
 /* ---------- the end of the wall ---------- */
 .nl-end { position: relative; z-index: 3; flex: none; width: 60vw; height: 100%; display: grid; place-items: center; }
@@ -166,6 +172,8 @@
   .nl-flyer { width: 64vw; }
   .nl-flyer__head { font-size: 7.5vw; }
   .nl-sticker { font-size: 14px; padding: 8px 10px; }
+  .nl-sticker--feat { padding: 0; }
+  .nl-sticker--feat i { font-size: 24px; }
 }
 
 /* ---------- paste-ups covering the wall ---------- */

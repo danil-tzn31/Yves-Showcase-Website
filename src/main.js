@@ -8,6 +8,7 @@ import { register, start } from './router.js'
 import { boot } from './ui/boot.js'
 import { initCursor } from './ui/cursor.js'
 import { initHud } from './ui/hud.js'
+import { initCredits } from './ui/credits.js'
 import { createRing } from './rooms/ring.js'
 import { createLoop } from './rooms/loop.js'
 import { createIdid } from './rooms/idid.js'
@@ -21,6 +22,7 @@ register(createRing())
 ERAS.forEach(e => register(built[e.id] ? built[e.id]() : createPlaceholder(e.id)))
 
 initHud()
+initCredits()
 initCursor()
 start(document.getElementById('app'))
 boot()

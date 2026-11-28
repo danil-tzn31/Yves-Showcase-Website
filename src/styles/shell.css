@@ -119,3 +119,52 @@ picture img { width: 100%; height: 100%; object-fit: cover; }
 /* Nail: spray paint, wiped off with a cloth */
 .tx--spray { background: none; }
 .tx--spray canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* ---------- credits ---------- */
+.credits-btn {
+  position: fixed; z-index: var(--z-hud); right: max(var(--s-5), env(safe-area-inset-right, 0px)); bottom: calc(var(--s-4) + env(safe-area-inset-bottom, 0px));
+  padding: 6px 10px; font-size: 13px; color: var(--e-fg); background: var(--e-bg); border: 1.5px dotted currentColor;
+  transition: opacity var(--d-base) var(--ease);
+}
+.credits-btn:hover { background: var(--e-fg); color: var(--e-bg); }
+body:not([data-era='ring']) .credits-btn { opacity: 0; pointer-events: none; visibility: hidden; }
+.credits {
+  width: 100vw; height: 100svh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0;
+  background: #f3efe6; color: #0b0b0b; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;
+}
+.credits::backdrop { background: transparent; }
+.credits[open] { animation: credits-in 0.35s var(--ease) both; }
+@keyframes credits-in { from { opacity: 0; transform: translateY(16px); } }
+@media (prefers-reduced-motion: reduce) { .credits[open] { animation: none; } }
+.credits__inner {
+  min-height: 100%; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr auto; gap: var(--s-6);
+  padding: calc(var(--s-5) + env(safe-area-inset-top, 0px)) max(var(--s-5), env(safe-area-inset-right, 0px)) calc(var(--s-5) + env(safe-area-inset-bottom, 0px)) max(var(--s-5), env(safe-area-inset-left, 0px));
+}
+.credits__head { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--s-4); }
+.credits__title { min-width: 0; font-family: 'Barber', 'Arial Black', sans-serif; font-size: min(17vw, 24svh); line-height: 0.8; text-transform: uppercase; }
+.credits__close { flex: none; white-space: nowrap; padding: 8px 12px; font-size: 13px; border: 1.5px solid currentColor; }
+.credits__close:hover { color: #f3efe6; background: #0b0b0b; }
+.credits__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); grid-template-rows: auto 1fr; gap: var(--s-6) clamp(24px, 4vw, 64px); align-content: start; }
+.credits__block--fonts { grid-column: 2; grid-row: 1 / span 2; }
+.credits__block { border-top: 2px solid currentColor; padding-top: var(--s-3); }
+.credits__k { font-size: 13px; margin-bottom: var(--s-3); }
+.credits__v { font-family: 'Barber', 'Arial Black', sans-serif; font-size: clamp(30px, 4.6vw, 72px); line-height: 0.95; text-transform: uppercase; overflow-wrap: anywhere; }
+.credits__note { display: block; margin-top: 8px; font: 400 15px/1.35 var(--f-text); font-style: italic; text-transform: none; }
+.credits__fonts { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.credits__fonts li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: var(--s-4); align-items: baseline; border-bottom: 1px dotted currentColor; padding-bottom: 10px; }
+.credits__font { font-size: clamp(24px, 2.6vw, 38px); line-height: 1.05; text-decoration: none; }
+.credits__font:hover { text-decoration: underline; text-underline-offset: 4px; }
+.credits__by { font-size: 13px; text-transform: none; letter-spacing: 0.02em; line-height: 1.4; }
+.credits__foot { font-size: 13px; }
+@media (max-width: 800px) {
+  .credits__head { flex-direction: column-reverse; align-items: flex-end; gap: var(--s-3); }
+  .credits__title { align-self: stretch; font-size: 13vw; }
+  .credits__grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  .credits__block--fonts { grid-column: auto; grid-row: auto; }
+  .credits__v { font-size: 11vw; }
+  .credits__fonts li { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+}
+/* on phones the bottom edge belongs to the ring's hint, so credits takes the empty top-left corner (the logo hides on the ring) */
+@media (max-width: 700px) {
+  .credits-btn { bottom: auto; top: calc(var(--s-4) + 16px + env(safe-area-inset-top, 0px)); left: max(var(--s-5), env(safe-area-inset-left, 0px)); right: auto; }
+}

@@ -118,7 +118,7 @@ export function createRing() {
   }
 
   function onKey(e) {
-    if (el.hidden) return
+    if (el.hidden || document.querySelector('dialog[open]')) return
     if (e.key === 'ArrowRight' || e.key === 'ArrowDown') target = Math.round(target / STEP) * STEP - STEP
     else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') target = Math.round(target / STEP) * STEP + STEP
     else if (e.key === 'Enter' && !e.target.closest('a,button')) go(ERAS[active].id)

@@ -97,6 +97,9 @@ export function createRing() {
     })
     addEventListener('keydown', onKey)
     addEventListener('resize', size)
+    // re-measure once the era fonts have actually arrived
+    document.fonts?.ready.then(centreGhost)
+    document.fonts?.addEventListener('loadingdone', centreGhost)
     size()
   }
 
@@ -125,6 +128,34 @@ export function createRing() {
     const d = Math.min(innerWidth * 0.8, innerHeight * 0.64)
     el.style.setProperty('--d', `${d}px`)
     el.style.setProperty('--p', `${Math.max(76, Math.min(d * 0.27, 160))}px`)
+    centreGhost()
+  }
+
+  // every font (and every OS) puts its letters somewhere different inside the line box,
+  // so measure the real ink of the ghost name in this browser and shift it onto the exact centre
+  const meter = document.createElement('canvas').getContext('2d')
+  function centreGhost() {
+    if (!ghost || !meter.measureText) return
+    const cs = getComputedStyle(ghost)
+    meter.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`
+    const lines = ghost.innerHTML.split(/<br\s*\/?>/i).map(t => t.toUpperCase())
+    const m = lines.map(t => meter.measureText(t))
+    if (!m[0] || m[0].fontBoundingBoxAscent === undefined) return
+    const widest = m.reduce((a, b) => (b.width > a.width ? b : a))
+    const ink = (widest.actualBoundingBoxRight - widest.actualBoundingBoxLeft) / 2
+    const dx = widest.width / 2 - ink
+    // half-leading is shared equally, so each line box is centred on the font's ascent/descent; the ink sits elsewhere
+    const top = m[0], bot = m[m.length - 1]
+    const box = (top.fontBoundingBoxAscent - top.fontBoundingBoxDescent) / 2
+    const inkTop = top.actualBoundingBoxAscent
+    const inkBot = bot.actualBoundingBoxDescent
+    const lh = parseFloat(cs.lineHeight) || 0
+    // centre of the ink across all lines vs the centre of the whole text block, both measured from the first baseline
+    const blockMid = -box + ((lines.length - 1) * lh) / 2
+    const inkMid = (-inkTop + (lines.length - 1) * lh + inkBot) / 2
+    ghost.style.position = 'relative'
+    ghost.style.left = `${dx.toFixed(1)}px`
+    ghost.style.top = `${(blockMid - inkMid).toFixed(1)}px`
   }
 
   function frame() {
@@ -166,6 +197,7 @@ export function createRing() {
     el.style.setProperty('--paper', `var(--${e.id}-bg)`)
     // the big name behind the ring is set in that era's own font
     el.dataset.active = e.id
+    centreGhost()
     gsap.fromTo(ghost, { yPercent: 12, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.5, ease: 'power3.out' })
   }
 

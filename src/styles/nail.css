@@ -1,3 +1,6 @@
+/* Nail's own type: Westgate headlines, Caffeine handwriting for features */
+.nail { --f-display: var(--f-nail); }
+.nl-track__feat { font-family: var(--f-hand); font-size: clamp(22px, 2.6vw, 34px); color: var(--nail-ink); background: rgb(0 0 0 / 0.55); padding: 0 0.4em; text-shadow: 0 1px 2px rgb(0 0 0 / 0.9); }
 .nail { background: var(--nail-bg); color: var(--nail-ink); }
 .nail__scroller { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; }
 
@@ -110,4 +113,18 @@
   .nl-track.is-long .nl-track__word { font-size: 15vw; }
   .nl-birth__word { font-size: 22vw; }
   .nl-door__word { font-size: 10.5vw; }
+}
+
+/* Westgate is tall and narrow, so it can stand much taller than Barber did */
+.nl-title { font-size: min(60vw, 84svh); line-height: 0.78; }
+.nl-track__word { font-size: min(34vw, 62svh); }
+.nl-track.is-long .nl-track__word { font-size: min(22vw, 50svh); }
+.nl-birth__word { font-size: min(34vw, 60svh); }
+.nl-door__word { font-size: min(20vw, 34svh); }
+@media (max-width: 700px) {
+  .nl-title { font-size: 52vw; }
+  .nl-track__word { font-size: 34vw; }
+  .nl-track.is-long .nl-track__word { font-size: 22vw; }
+  .nl-birth__word { font-size: 34vw; }
+  .nl-door__word { font-size: 17vw; }
 }

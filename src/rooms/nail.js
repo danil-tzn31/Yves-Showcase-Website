@@ -31,8 +31,9 @@ export function createNail() {
 
   const trackText = (n, word, feat = '') => `
     <p class="nl-track${word.length > 5 ? ' is-long' : ''}">
-      <span class="nl-track__n label">${n}${feat ? ` · ${feat}` : ''}</span>
+      <span class="nl-track__n label">${n}</span>
       <span class="nl-track__word">${word}</span>
+      ${feat ? `<span class="nl-track__feat">${feat}</span>` : ''}
     </p>`
 
   function mount() {

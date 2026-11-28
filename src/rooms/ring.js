@@ -164,6 +164,8 @@ export function createRing() {
     // ink and paper follow the era too, so a dark era (Nail) turns the whole ring light-on-dark
     el.style.setProperty('--ink', `var(--${e.id}-ink)`)
     el.style.setProperty('--paper', `var(--${e.id}-bg)`)
+    // the big name behind the ring is set in that era's own font
+    el.dataset.active = e.id
     gsap.fromTo(ghost, { yPercent: 12, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.5, ease: 'power3.out' })
   }
 
@@ -185,7 +187,10 @@ export function createRing() {
     id: 'ring',
     el,
     mount,
-    enter() {
+    enter({ from } = {}) {
+      // coming back from a room: that room's portal is already at the top
+      const i = ERAS.findIndex(e => e.id === from)
+      if (i >= 0) rot = target = nearest(-i * STEP)
       gsap.ticker.add(frame)
       if (!reducedMotion) {
         gsap.from(portals.map(p => p.querySelector('.portal__link')), { scale: 0, opacity: 0, duration: 0.8, ease: 'back.out(1.6)', stagger: 0.06, delay: 0.2, clearProps: 'opacity' })

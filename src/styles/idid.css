@@ -1,3 +1,5 @@
+/* I Did's own type: Patriot headlines, Finesse italic captions */
+.idid { --f-display: var(--f-idid); --f-outline: var(--f-idid); }
 .idid { background: var(--idid-bg); color: var(--idid-ink); }
 .idid__scroller { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; }
 .idid__pin { height: 100svh; overflow: hidden; }

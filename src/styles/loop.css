@@ -1,3 +1,5 @@
+/* Loop's own type: Mini Mochi headlines, Parasitype as the second voice */
+.loop { --f-display: var(--f-loop); }
 .loop { background: var(--loop-bg); color: var(--loop-ink); }
 .loop__scroller { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; }
 .loop__content { position: relative; }

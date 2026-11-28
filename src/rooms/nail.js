@@ -6,19 +6,22 @@ import '../styles/nail.css'
 
 const era = byId.nail
 
-// photos revealed by the mirror line, one track each; `from` is the side the mirror line enters from
-const PANES = [
-  { img: 'Nail2', n: '01', word: 'It', from: 'right' },
-  { img: 'Nail5', n: '02', word: 'Halo', from: 'left' },
-  { img: 'Nail4', n: '03', word: 'Nail', feat: 'feat. Lolo Zouaï', from: 'right' },
-  { img: 'Nail1', n: '04', word: 'Break It', feat: 'feat. Lexie Liu', from: 'left' }
+// pasted up along the wall, in order
+const POSTERS = [
+  { img: 'Nail2', n: '01', word: 'It', v: 'bleed' },
+  { img: 'Nail5', n: '02', word: 'Halo', v: 'red' },
+  { img: 'Nail3', n: '03', word: 'Nail', feat: 'feat. Lolo Zouaï', v: 'bw' }
 ]
+const BREAK = { img: 'Nail1', n: '04', word: 'Break It', feat: 'feat. Lexie Liu', v: 'cream' }
+const BIRTH = { img: 'Nail6', n: '05', word: 'Birth', v: 'black' }
+
+// how long the camera stops on Break It while the poster is torn down (timeline units, 1 = one screen of travel)
+const HOLD = 1.6
 
 /*
- * Room 4 · Nail (2026). One dark mirror, one continuous scroll, no cuts.
- * A flashlight finds the tagged wall. Then a mirror line sweeps back and forth, each pass turning
- * the glass into the next photo and the next track. On Break It the glass cracks from one impact,
- * the shards fall away onto the last photo (Birth), and a final pass opens the next room.
+ * Room 4 · Nail (2026). One long graffiti wall, walked sideways. Every photo is a poster pasted on it,
+ * every title is sprayed over its poster, and your cursor is a spray can. On Break It the camera stops,
+ * the poster is ripped in two and falls away to show Birth pasted underneath. The wall ends on the way back.
  */
 export function createNail() {
   const el = document.createElement('section')
@@ -26,57 +29,63 @@ export function createNail() {
   el.className = 'nail'
   el.setAttribute('aria-label', 'Nail, 2026')
 
-  let smooth, ctx, scroller, stage, wander
-  const light = { x: innerWidth / 2, y: innerHeight / 2, moved: 0 }
+  let smooth, ctx, scroller, stage, track, can, paint, onResize
+  const spray = { last: null }
 
-  const trackText = (n, word, feat = '') => `
-    <p class="nl-track${word.length > 5 ? ' is-long' : ''}">
-      <span class="nl-track__n label">${n}</span>
-      <span class="nl-track__word">${word}</span>
-      ${feat ? `<span class="nl-track__feat">${feat}</span>` : ''}
-    </p>`
+  const tag = (word, cls = '') => `<p class="nl-tag ${cls}"><span class="nl-tag__w">${word}</span></p>`
+  const sticker = (text, kind, style = '') => `<span class="nl-sticker nl-sticker--${kind}" style="${style}">${text}</span>`
+  const poster = (p, cls = '') => `
+    <div class="nl-poster__paper v-${p.v} ${cls}">
+      ${picture(p.img, { sizes: '60vw', className: 'nl-poster__photo', loading: 'eager' })}
+      ${p.n ? `<span class="nl-poster__num">${p.n}</span>` : ''}
+      <span class="nl-poster__info">${p.word || 'Nail'} · 4th EP · 17.04.2026</span>
+    </div>
+    ${tag(p.word, 'nl-tag--poster')}
+    ${p.feat ? sticker(p.feat, 'feat') : ''}`
 
   function mount() {
     el.innerHTML = `
       <div class="nail__scroller">
         <div class="nail__content">
-          <section class="nl-mirror" aria-label="Nail">
+          <section class="nl-run" aria-label="Nail">
             <div class="nl-stage">
+              <div class="nl-wall">
+                <div class="nl-wall__track">
+                  <div class="nl-paste" aria-hidden="true"></div>
+                  <canvas class="nl-can" aria-hidden="true"></canvas>
+                  <div class="nl-walltags" aria-hidden="true"></div>
 
-              <div class="nl-void">
-                ${picture('Nail6', { sizes: '100vw', className: 'nl-pane__photo', loading: 'eager' })}
-                <p class="nl-birth"><span class="label">05</span><span class="nl-birth__word">Birth</span></p>
+                  <header class="nl-open">
+                    <h1 class="nl-open__title">${tag('Nail', 'nl-tag--title')}</h1>
+                    <figure class="nl-poster nl-poster--hero">${poster({ img: 'Nail4', n: '', word: '', v: 'bleed' })}</figure>
+                    ${sticker(`${era.type} · 17 · 04 · 2026`, 'black', 'left:6%;top:14%;rotate:-3deg')}
+                    ${sticker('Yves', 'red', 'left:40%;top:78%;rotate:-8deg')}
+                  </header>
+
+                  ${POSTERS.map((p, i) => `<figure class="nl-poster nl-poster--track" data-i="${i}">${poster(p)}</figure>`).join('')}
+
+                  <figure class="nl-poster nl-poster--track nl-poster--cream nl-poster--break" data-i="3">
+                    <div class="nl-poster nl-birth">${poster(BIRTH)}</div>
+                    <div class="nl-rip nl-rip--l">${poster(BREAK)}</div>
+                    <div class="nl-rip nl-rip--r">${poster(BREAK)}</div>
+                  </figure>
+
+                  <footer class="nl-end">
+                    <div class="nl-flyer">
+                      <p class="nl-flyer__head">That's every room</p>
+                      <p class="nl-flyer__sub">for now · more soon</p>
+                      <nav class="nl-flyer__tabs" aria-label="Where next">
+                        <a class="nl-flyer__tab" href="#ring" data-go="ring" data-cursor="enter">Back to the ring ↺</a>
+                        <a class="nl-flyer__tab" href="#loop" data-go="loop">Start again · Loop →</a>
+                      </nav>
+                    </div>
+                  </footer>
+
+                  ${sticker('4th EP', 'white', 'left:31%;top:84%;rotate:5deg')}
+                  ${sticker('17 · 04', 'black', 'left:74%;top:88%;rotate:-6deg')}
+                </div>
               </div>
-
-              <div class="nl-pane nl-pane--wall">
-                ${picture('Nail3', { sizes: '100vw', className: 'nl-pane__photo', loading: 'eager' })}
-                <div class="nl-shade" aria-hidden="true"></div>
-                <h1 class="nl-title">Nail</h1>
-                <p class="nl-meta label">${era.type} · 17 · 04 · 2026</p>
-              </div>
-
-              ${PANES.map(
-                (p, i) => `
-                <div class="nl-pane nl-pane--glass nl-pane--from-${p.from}" data-i="${i}">
-                  ${picture(p.img, { sizes: '100vw', className: 'nl-pane__photo', loading: 'eager' })}
-                  ${trackText(p.n, p.word, p.feat)}
-                </div>`
-              ).join('')}
-
-              <div class="nl-shards" aria-hidden="true"></div>
-              <svg class="nl-cracks" preserveAspectRatio="none" aria-hidden="true"></svg>
-              <i class="nl-impact" aria-hidden="true"></i>
-
-              <div class="nl-pane nl-pane--door nl-pane--from-right">
-                <a class="nl-door" href="#ring" data-go="ring" data-cursor="enter">
-                  <span class="label">that's every room, for now</span>
-                  <span class="nl-door__word">Back to<br>the ring ↺</span>
-                </a>
-                <a class="btn btn--dot nl-door__ring" href="#loop" data-go="loop">start again · Loop →</a>
-              </div>
-
-              ${['wall', 0, 1, 2, 3, 'door'].map(k => `<i class="nl-line" data-k="${k}" aria-hidden="true"></i>`).join('')}
-              <p class="nl-hint label" aria-hidden="true">move the light · scroll</p>
+              <p class="nl-hint label" aria-hidden="true">move to spray · scroll</p>
             </div>
           </section>
         </div>
@@ -84,245 +93,203 @@ export function createNail() {
     `
     scroller = el.querySelector('.nail__scroller')
     stage = el.querySelector('.nl-stage')
+    track = el.querySelector('.nl-wall__track')
+    can = el.querySelector('.nl-can')
+    paint = can.getContext('2d')
 
-    const aim = e => {
-      light.x = e.clientX
-      light.y = e.clientY
-      light.moved = performance.now()
-    }
-    stage.addEventListener('pointermove', aim)
-    stage.addEventListener('pointerdown', aim)
+    stage.addEventListener('pointermove', e => {
+      if (e.target.closest('a')) return (spray.last = null)
+      sprayAt(e.clientX, e.clientY)
+    })
+    stage.addEventListener('pointerleave', () => (spray.last = null))
   }
 
-  // the light wanders on its own when nobody steers it
-  function tick(t) {
-    if (performance.now() - light.moved > 2500) {
-      light.x += (innerWidth * (0.5 + 0.28 * Math.sin(t * 0.5)) - light.x) * 0.03
-      light.y += (innerHeight * (0.42 + 0.18 * Math.cos(t * 0.7)) - light.y) * 0.03
-    }
-    stage.style.setProperty('--x', `${light.x}px`)
-    stage.style.setProperty('--y', `${light.y}px`)
+  // the wall's length is set by its real contents (opening, posters, end), never by the decoration on it
+  const wallWidth = () => {
+    const end = track.querySelector('.nl-end')
+    return end.offsetLeft + end.offsetWidth
   }
 
-  /*
-   * Broken glass from one impact: jagged rays run outward, jagged ring cracks join them,
-   * short branches split off, and the shards are cut along exactly those same jagged lines.
-   * Everything is percent-based, so a resize stretches the pattern instead of breaking it.
-   */
-  function buildShards() {
-    const box = el.querySelector('.nl-shards')
-    const svg = el.querySelector('.nl-cracks')
-    const W = innerWidth
+  /* ---------- the spray can ---------- */
+  // the canvas covers the whole wall at half resolution, so paint stays where you put it as the wall moves
+  const S = 0.5
+  function sizeCan() {
+    can.width = Math.round(wallWidth() * S)
+    can.height = Math.round(innerHeight * S)
+    can.style.width = `${wallWidth()}px`
+    spray.last = null
+  }
+  // a burst of fine paint: a dense core and a speckled halo, filled in along the path of the hand
+  function sprayAt(cx, cy) {
+    const x = (cx - gsap.getProperty(track, 'x')) * S
+    const y = cy * S
+    const r = Math.max(18, innerWidth * 0.024) * S
+    const from = spray.last ?? [x, y]
+    const steps = Math.min(12, Math.max(1, Math.ceil(Math.hypot(x - from[0], y - from[1]) / (r * 0.35))))
+    paint.fillStyle = '#d7261e'
+    for (let s = 1; s <= steps; s++) {
+      const px = from[0] + ((x - from[0]) * s) / steps
+      const py = from[1] + ((y - from[1]) * s) / steps
+      for (let i = 0; i < 40; i++) {
+        const a = Math.random() * Math.PI * 2
+        const d = r * Math.pow(Math.random(), 1.8) * (i < 6 ? 0.5 : 1.6)
+        paint.globalAlpha = i < 6 ? 0.35 : 0.5
+        const dot = Math.random() * 1.1 + 0.3
+        paint.fillRect(px + Math.cos(a) * d, py + Math.sin(a) * d, dot, dot)
+      }
+    }
+    paint.globalAlpha = 1
+    spray.last = [x, y]
+  }
+
+  /* ---------- the paste-ups ---------- */
+  // the wall is covered edge to edge: columns of scraps stacked top to bottom, each overlapping the last,
+  // a mix of photo prints, type posters, repeated runs of the same flyer, stickers and torn paper
+  const WORDS = ['Nail', 'It', 'Halo', 'Break It', 'Birth', '4th EP', 'Out now', '17 · 04 · 26', 'Nail', 'Yves', 'Lolo Zouaï', 'Lexie Liu']
+  const PHOTOS = ['Nail1', 'Nail2', 'Nail3', 'Nail4', 'Nail5', 'Nail6']
+  function pasteUp() {
+    const box = track.querySelector('.nl-paste')
+    const W = wallWidth()
     const H = innerHeight
-    // hit off to the side, on the wall, not on her face
-    const ix = W * (W < 700 ? 0.62 : 0.74)
-    const iy = H * (W < 700 ? 0.62 : 0.58)
-    const M = Math.hypot(W, H)
-    let seed = 23
+    const small = innerWidth < 700
+    let seed = 41
     const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647
-    const jit = (n = 1) => (rnd() * 2 - 1) * n
-
-    // rays: polylines sampled at growing radii, wandering a little sideways
-    const N = 14
-    const RADII = [0, 0.02, 0.045, 0.07, 0.1, 0.14, 0.19, 0.25, 0.32, 0.4, 0.5, 0.62, 0.78, 1].map(r => r * M)
-    const RINGS = [2, 5, 8, 11, 13] // indices into RADII where ring cracks run (13 = beyond the screen)
-    const base = Array.from({ length: N }, (_, k) => ((k + 0.6 * rnd()) / N) * Math.PI * 2)
-    const rays = base.map(a0 => {
-      let a = a0
-      return RADII.map((r, t) => {
-        if (t === 0) return [ix, iy]
-        a += jit(0.07)
-        const rr = r * (1 + jit(0.12))
-        return [ix + Math.cos(a) * rr, iy + Math.sin(a) * rr]
-      })
-    })
-    // ring crack between ray k and k+1 at RADII index t: a few jagged points along the arc
-    const arcs = {}
-    const arc = (t, k) => {
-      const key = `${t}:${k}`
-      if (arcs[key]) return arcs[key]
-      const A = rays[k][t]
-      const B = rays[(k + 1) % N][t]
-      const steps = 3 + (t > 6 ? 2 : 0)
-      const pts = [A]
-      const aA = Math.atan2(A[1] - iy, A[0] - ix)
-      let aB = Math.atan2(B[1] - iy, B[0] - ix)
-      if (aB < aA) aB += Math.PI * 2
-      const rA = Math.hypot(A[0] - ix, A[1] - iy)
-      const rB = Math.hypot(B[0] - ix, B[1] - iy)
-      for (let i = 1; i < steps; i++) {
-        const f = i / steps
-        const ang = aA + (aB - aA) * f + jit(0.02)
-        const rr = (rA + (rB - rA) * f) * (1 + jit(0.06))
-        pts.push([ix + Math.cos(ang) * rr, iy + Math.sin(ang) * rr])
-      }
-      pts.push(B)
-      return (arcs[key] = pts)
-    }
-
-    // shards: between consecutive ring cracks and consecutive rays
-    const src = imageUrl('Nail1', W > 1300 ? 2048 : 1280)
-    const pc = p => `${((p[0] / W) * 100).toFixed(2)}% ${((p[1] / H) * 100).toFixed(2)}%`
-    const bounds = [0, ...RINGS]
+    const pick = a => a[Math.floor(rnd() * a.length)]
     let html = ''
-    for (let j = 1; j < bounds.length; j++) {
-      const t0 = bounds[j - 1]
-      const t1 = bounds[j]
-      for (let k = 0; k < N; k++) {
-        const k2 = (k + 1) % N
-        const out = rays[k].slice(t0, t1 + 1)
-        const outer = arc(t1, k).slice(1)
-        const back = rays[k2].slice(t0, t1).reverse()
-        const inner = t0 ? arc(t0, k).slice(1, -1).reverse() : []
-        const poly = [...out, ...outer, ...back, ...inner]
-        const cx = poly.reduce((s, p) => s + p[0], 0) / poly.length
-        const cy = poly.reduce((s, p) => s + p[1], 0) / poly.length
-        const len = Math.hypot(cx - ix, cy - iy) || 1
-        // each piece catches the light a little differently once it's loose
-        html += `<i class="nl-shard" data-m="${((cx - ix) / len).toFixed(3)},${((cy - iy) / len).toFixed(3)},${j - 1},${jit().toFixed(2)},${(0.88 + rnd() * 0.3).toFixed(2)}"
-          style="clip-path:polygon(${poly.map(pc).join(',')});transform-origin:${pc([cx, cy])};background-image:url(${src})"></i>`
+    let x = -20
+    while (x < W + 20) {
+      const cw = (small ? 110 : 170) + rnd() * (small ? 100 : 170)
+      let y = -20 - rnd() * 40
+      while (y < H + 10) {
+        const ch = Math.min(cw * (0.6 + rnd() * 0.9), H * 0.42)
+        const r = (rnd() - 0.5) * 6
+        const style = `left:${(x + (rnd() - 0.5) * 14).toFixed(0)}px;top:${y.toFixed(0)}px;width:${(cw + 10).toFixed(0)}px;height:${ch.toFixed(0)}px;rotate:${r.toFixed(1)}deg`
+        const k = rnd()
+        if (k < 0.3) {
+          // bare wall between paste-ups
+        } else if (k < 0.5) {
+          // a photo print: plain, faded to grey, or printed in red
+          const tone = pick(['', 'is-bw', 'is-red', 'is-bw'])
+          html += `<div class="nl-scrap nl-scrap--photo ${tone}" style="${style}"><img src="${imageUrl(pick(PHOTOS), 640)}" alt="" loading="lazy" decoding="async" style="object-position:${(rnd() * 100).toFixed(0)}% ${(rnd() * 60).toFixed(0)}%"></div>`
+        } else if (k < 0.72) {
+          // a type poster
+          const word = pick(WORDS)
+          const font = pick(['barber', 'mono', 'tag', 'barber'])
+          const size = Math.min(ch * 0.55, (cw * 0.86) / (word.length * (font === 'mono' ? 0.66 : font === 'tag' ? 0.5 : 0.8)))
+          html += `<div class="nl-scrap nl-scrap--type is-${pick(['cream', 'red', 'black', 'olive', 'cream'])} f-${font}" style="${style};font-size:${Math.max(14, size).toFixed(0)}px"><span>${word}</span></div>`
+        } else if (k < 0.82) {
+          // the same flyer pasted three times in a row
+          const word = pick(['Nail', 'Halo', 'It', 'Birth'])
+          const one = `<span><b>${word}</b><i>17.04</i></span>`
+          html += `<div class="nl-scrap nl-scrap--run is-${pick(['red', 'cream'])}" style="${style}">${one}${one}${one}</div>`
+        } else if (k < 0.93) {
+          // torn paper left behind from an older poster
+          const j = () => (rnd() * 10).toFixed(0)
+          html += `<div class="nl-scrap nl-scrap--torn" style="${style};clip-path:polygon(0 ${j()}%,22% 0,48% ${j()}%,71% 0,100% ${j()}%,${100 - j()}% 52%,100% ${100 - j()}%,64% 100%,38% ${100 - j()}%,0 100%,${j()}% 48%)"></div>`
+        } else {
+          // a sticker on bare wall
+          html += `<span class="nl-scrap nl-scrap--sticker is-${pick(['red', 'cream', 'black'])}" style="left:${(x + rnd() * cw * 0.5).toFixed(0)}px;top:${(y + rnd() * ch * 0.5).toFixed(0)}px;rotate:${(r * 3).toFixed(0)}deg">${pick(['Nail', '04', 'Birth', 'Halo'])}</span>`
+        }
+        y += k < 0.3 ? ch + 10 : ch - 8 - rnd() * 14
       }
+      // now and then a whole stretch of wall is left bare
+      x += rnd() < 0.18 ? cw + 60 + rnd() * 120 : cw - 6
     }
+    box.style.width = `${W}px`
     box.innerHTML = html
+  }
 
-    // crack drawing: every crack is a filled sliver that tapers to a sharp point (ends: 'tip' = thins
-    // toward the end, 'both' = thins at both ends), with a darker, slightly wider sliver under it
-    const sliver = (pts, w, ends = 'tip') => {
-      const seg = pts.slice(1).map((p, i) => Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]))
-      const L = seg.reduce((a, b) => a + b, 0) || 1
-      let acc = 0
-      const left = []
-      const right = []
-      pts.forEach((p, i) => {
-        if (i) acc += seg[i - 1]
-        const f = acc / L
-        const width = w * (ends === 'tip' ? Math.pow(1 - f, 0.9) : Math.pow(Math.sin(Math.PI * f), 0.7)) * (0.75 + rnd() * 0.5)
-        const a = pts[Math.max(0, i - 1)]
-        const c = pts[Math.min(pts.length - 1, i + 1)]
-        const dx = c[0] - a[0]
-        const dy = c[1] - a[1]
-        const n = Math.hypot(dx, dy) || 1
-        const ox = (-dy / n) * width * 0.5
-        const oy = (dx / n) * width * 0.5
-        left.push([p[0] + ox, p[1] + oy])
-        right.push([p[0] - ox, p[1] - oy])
+  // spray a tag on: the word reveals left to right, like the can passing over it
+  const sprayOn = (tl, words, at, dur = 0.35) =>
+    tl.fromTo(words, { clipPath: 'inset(-30% 100% -40% -20%)' }, { clipPath: 'inset(-30% -20% -40% -20%)', duration: dur, ease: 'power1.inOut' }, at)
+
+  /* ---------- words sprayed all over the wall ---------- */
+  const TAGS = ['Nail', 'It', 'Halo', 'Break It', 'Birth', 'Lolo', 'Lexie', 'Yves', '4th', '17.04', 'Nail', 'Halo']
+  function wallTags() {
+    const box = track.querySelector('.nl-walltags')
+    const W = wallWidth()
+    const H = innerHeight
+    let seed = 17
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+    let html = ''
+    const step = innerWidth < 700 ? 150 : 210
+    for (let x = 40, i = 0; x < W - 80; x += step * (0.7 + rnd() * 0.6), i++) {
+      const word = TAGS[i % TAGS.length]
+      const size = H * (0.09 + rnd() * 0.1)
+      const tone = ['red', 'white', 'white', 'cream'][Math.floor(rnd() * 4)]
+      // alternate high and low so the wall fills top to bottom
+      const y = i % 2 ? H * (0.62 + rnd() * 0.2) : H * (0.06 + rnd() * 0.2)
+      html += `<p class="nl-tag nl-walltag is-${tone}" style="left:${x.toFixed(0)}px;top:${y.toFixed(0)}px;font-size:${size.toFixed(0)}px;rotate:${((rnd() - 0.5) * 22).toFixed(0)}deg"><span class="nl-tag__w">${word}</span></p>`
+    }
+    box.style.width = `${W}px`
+    box.innerHTML = html
+  }
+
+  function build() {
+    const W = innerWidth
+    pasteUp()
+    sizeCan()
+    wallTags()
+
+    ctx = gsap.context(() => {
+      const q = gsap.utils.selector(el)
+      const dist = wallWidth() - W
+      const brk = q('.nl-poster--break')[0]
+      const xb = Math.min(dist, Math.max(0, brk.offsetLeft + brk.offsetWidth / 2 - W / 2)) // camera stop for the tear
+      const w0 = 0.3
+      // when the camera has travelled px along the wall (the stop on Break It counts as extra time)
+      const timeAt = px => w0 + Math.min(px, xb) / W + (px > xb ? HOLD + (px - xb) / W : 0)
+      // when an element's left edge comes into view
+      const inView = node => timeAt(Math.max(0, node.offsetLeft - W * 0.85))
+
+      const tl = gsap.timeline({
+        defaults: { ease: 'none' },
+        scrollTrigger: { trigger: q('.nl-run')[0], start: 'top top', end: 'bottom bottom', scrub: 0.35, pin: stage, onUpdate: s => setProgress(s.progress) }
       })
-      return `M${[...left, ...right.reverse()].map(p => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' L')}Z`
-    }
-    const cracks = []
-    // not every crack runs all the way out
-    rays.forEach(r => cracks.push({ pts: r.slice(0, 7 + Math.floor(rnd() * 7)), w: 3.2 + rnd() * 1.6, ends: 'tip' }))
-    RINGS.slice(0, -1).forEach((t, ri) => base.forEach((_, k) => {
-      if (rnd() < [0.05, 0.2, 0.45, 0.6][ri]) return
-      cracks.push({ pts: arc(t, k), w: 2.4 - ri * 0.35, ends: 'both' })
-    }))
-    rays.forEach(r => {
-      for (let t = 3; t < 11; t++) {
-        if (rnd() > 0.35) continue
-        const [x, y] = r[t]
-        const a = Math.atan2(y - iy, x - ix) + (rnd() < 0.5 ? -1 : 1) * (0.4 + rnd() * 0.5)
-        const l = RADII[t] * (0.1 + rnd() * 0.15)
-        const m = [x + Math.cos(a) * l * 0.5 + jit(4), y + Math.sin(a) * l * 0.5 + jit(4)]
-        cracks.push({ pts: [[x, y], m, [x + Math.cos(a) * l, y + Math.sin(a) * l]], w: 1.8, ends: 'tip' })
-      }
-    })
-    // a dense little web right at the impact
-    for (let i = 0; i < 26; i++) {
-      const a = rnd() * Math.PI * 2
-      const l = M * (0.008 + rnd() * 0.03)
-      cracks.push({ pts: [[ix + jit(2), iy + jit(2)], [ix + Math.cos(a) * l * 0.6 + jit(3), iy + Math.sin(a) * l * 0.6 + jit(3)], [ix + Math.cos(a) * l, iy + Math.sin(a) * l]], w: 2, ends: 'tip' })
-    }
-    svg.setAttribute('viewBox', `0 0 ${W} ${H}`)
-    svg.innerHTML = `<g class="sh">${cracks.map(c => `<path d="${sliver(c.pts, c.w + 1.6, c.ends)}"/>`).join('')}</g>
-      <g class="hl">${cracks.map(c => `<path d="${sliver(c.pts, c.w, c.ends)}"/>`).join('')}</g>`
-    svg.style.setProperty('--cx', `${(ix / W) * 100}%`)
-    svg.style.setProperty('--cy', `${(iy / H) * 100}%`)
-    const dot = el.querySelector('.nl-impact')
-    dot.style.left = `${(ix / W) * 100}%`
-    dot.style.top = `${(iy / H) * 100}%`
+
+      // the walk: along the wall to Break It, a stop, then on to the end
+      tl.to(q('.nl-hint'), { opacity: 0, duration: 0.2 }, 0.1)
+        .fromTo(track, { x: 0 }, { x: -xb, duration: xb / W }, w0)
+        .to(track, { x: -dist, duration: (dist - xb) / W }, w0 + xb / W + HOLD)
+
+      // the posters are already up; their titles are sprayed over them as they come into view
+      q('.nl-poster--track').forEach(p => sprayOn(tl, p.querySelectorAll(':scope > .nl-tag .nl-tag__w, :scope > .nl-rip .nl-tag__w'), inView(p) + 0.15))
+
+      // Break It: torn down the middle, the halves peel and fall, Birth is under it
+      const tb = w0 + xb / W
+      gsap.set(q('.nl-birth .nl-tag__w'), { clipPath: 'inset(-30% 100% -40% -20%)' })
+      tl.to(q('.nl-rip--l'), { xPercent: -30, yPercent: 175, rotation: -24, duration: 0.9, ease: 'power2.in' }, tb + 0.3)
+        .to(q('.nl-rip--r'), { xPercent: 26, yPercent: 185, rotation: 18, duration: 0.95, ease: 'power2.in' }, tb + 0.38)
+      sprayOn(tl, q('.nl-birth .nl-tag__w'), tb + 1.15, 0.35)
+
+      tl.to({}, { duration: 0.3 })
+
+      // on arrival the NAIL tag sprays itself on
+      sprayOn(gsap.timeline({ delay: 0.4 }), q('.nl-tag--title .nl-tag__w'), 0, 0.9)
+    }, el)
   }
 
   function enter() {
     scroller.scrollTop = 0
-    buildShards()
     smooth = createSmooth({ wrapper: scroller, content: scroller.firstElementChild })
     ScrollTrigger.defaults({ scroller })
-    wander = t => tick(t)
-    gsap.ticker.add(wander)
-
-    ctx = gsap.context(() => {
-      const q = gsap.utils.selector(el)
-      const line = k => q(`.nl-line[data-k="${k}"]`)[0]
-
-      const tl = gsap.timeline({
-        defaults: { ease: 'none' },
-        scrollTrigger: { trigger: q('.nl-mirror')[0], start: 'top top', end: 'bottom bottom', scrub: 0.7, pin: stage, onUpdate: s => setProgress(s.progress) }
-      })
-
-      // a mirror pass: the line crosses the screen, the pane behind it turns into the next image
-      const sweep = (pane, ln, from, at) => {
-        const [a, b] = from === 'right' ? ['100%', '0%'] : ['0%', '100%']
-        tl.fromTo(pane, { '--m': '100%' }, { '--m': '0%', duration: 1, ease: 'power1.inOut' }, at)
-          .fromTo(ln, { left: a }, { left: b, duration: 1, ease: 'power1.inOut' }, at)
-          .fromTo(ln, { opacity: 0 }, { opacity: 1, duration: 0.04, immediateRender: false }, at)
-          .to(ln, { opacity: 0, duration: 0.04 }, at + 0.96)
-        const word = pane.querySelector('.nl-track__word')
-        if (word) tl.fromTo(word, { xPercent: from === 'right' ? 18 : -18 }, { xPercent: 0, duration: 1, ease: 'power2.out' }, at)
-      }
-
-      // 0. the flashlight widens until the wall is lit
-      tl.fromTo(stage, { '--r': '15vmax' }, { '--r': '150vmax', duration: 1, ease: 'power2.in' }, 0)
-        .to(q('.nl-hint, .nl-meta'), { opacity: 0, duration: 0.2 }, 0)
-        .to(q('.nl-title'), { opacity: 0, scale: 0.92, duration: 0.3 }, 1)
-
-      // 1–4. four mirror passes: It, Halo, Nail, Break It
-      const glass = q('.nl-pane--glass')
-      glass.forEach((pane, i) => {
-        const at = 1.2 + i * 1.3
-        // the previous track name leaves as the mirror line arrives, so names never overlap
-        if (i) tl.to(glass[i - 1].querySelector('.nl-track'), { opacity: 0, duration: 0.25 }, at)
-        sweep(pane, line(i), PANES[i].from, at)
-      })
-
-      // 5. Break It: one hit. The glass jolts, a crushed spot blooms, cracks race outward and hold,
-      // then the loose pieces drop out from the middle onto Birth
-      const t4 = 1.2 + 4 * 1.3 + 0.3
-      const last = q('.nl-pane--glass[data-i="3"]')[0]
-      tl.to(last.querySelector('.nl-track'), { opacity: 0, duration: 0.15 }, t4 + 0.25)
-        .fromTo(last, { x: 0 }, { keyframes: { x: [0, -7, 5, -3, 1, 0] }, duration: 0.12 }, t4)
-        .fromTo(q('.nl-impact'), { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.06, immediateRender: false }, t4)
-        // the cracks race outward from the hit
-        .fromTo(q('.nl-cracks'), { '--cr': '-4vmax', opacity: 1 }, { '--cr': '160vmax', duration: 0.3, ease: 'power2.out', immediateRender: false }, t4 + 0.01)
-      // the glass is now in pieces: swap the pane for shards, each nudged and lit a little differently
-      const shards = q('.nl-shard')
-      tl.set(q('.nl-shards'), { opacity: 1 }, t4 + 0.3)
-        .set(q('.nl-pane--glass, .nl-pane--wall'), { opacity: 0 }, t4 + 0.3)
-      shards.forEach(sh => {
-        const [dx, dy, ring, spin, lit] = sh.dataset.m.split(',').map(Number)
-        tl.fromTo(sh, { x: 0, y: 0, filter: 'brightness(1)' }, { x: dx * (3 - ring * 0.4), y: dy * (3 - ring * 0.4), filter: `brightness(${lit})`, duration: 0.05 }, t4 + 0.3)
-        // inner pieces fall first; gravity pulls everything down
-        const start = t4 + 0.85 + ring * 0.16 + Math.abs(spin) * 0.1
-        tl.to(sh, { x: `+=${dx * innerWidth * 0.06}`, y: innerHeight * (1.25 + Math.abs(spin) * 0.35), rotation: spin * 40, duration: 0.55, ease: 'power2.in' }, start)
-      })
-      tl.to(q('.nl-cracks, .nl-impact'), { opacity: 0, duration: 0.12 }, t4 + 0.85)
-
-      const t5 = t4 + 2
-      // nothing of the glass is left once Birth is written
-      tl.set(q('.nl-shards'), { opacity: 0 }, t5)
-        .fromTo(q('.nl-void .nl-pane__photo'), { scale: 1.08 }, { scale: 1, duration: 1.6, ease: 'power1.out' }, t4 + 0.5)
-        .fromTo(q('.nl-birth'), { opacity: 0 }, { opacity: 1, duration: 0.01 }, t4 + 1.2)
-        .fromTo(q('.nl-birth__word'), { clipPath: 'inset(-20% 100% -20% 0)' }, { clipPath: 'inset(-20% 0% -20% 0)', duration: 0.5 }, t4 + 1.2)
-
-      // 6. one last pass of the mirror opens the next room
-      sweep(q('.nl-pane--door')[0], line('door'), 'right', t5 + 0.6)
-      tl.to({}, { duration: 0.4 })
-    }, el)
-
-    document.fonts.ready.then(() => ScrollTrigger.refresh())
+    const rebuild = () => {
+      ctx?.revert()
+      build()
+      ScrollTrigger.refresh()
+    }
+    build()
+    let timer
+    onResize = () => {
+      clearTimeout(timer)
+      timer = setTimeout(rebuild, 250)
+    }
+    addEventListener('resize', onResize)
+    document.fonts.ready.then(rebuild)
   }
 
   function leave() {
-    gsap.ticker.remove(wander)
+    removeEventListener('resize', onResize)
     ctx?.revert()
     smooth?.destroy()
     ScrollTrigger.defaults({ scroller: window })

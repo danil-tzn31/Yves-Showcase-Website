@@ -1,130 +1,200 @@
-/* Nail's own type: Westgate headlines, Caffeine handwriting for features */
-.nail { --f-display: var(--f-nail); }
-.nl-track__feat { font-family: var(--f-hand); font-size: clamp(22px, 2.6vw, 34px); color: var(--nail-ink); background: rgb(0 0 0 / 0.55); padding: 0 0.4em; text-shadow: 0 1px 2px rgb(0 0 0 / 0.9); }
-.nail { background: var(--nail-bg); color: var(--nail-ink); }
+/* Nail's own type: --f-nail sprays the tags */
+.nail { --f-display: var(--f-nail); background: var(--nail-bg); color: var(--nail-ink); }
 .nail__scroller { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; }
 
-/* one mirror, one pinned stage, one long scroll */
-.nl-mirror { height: 1100svh; }
-.nl-stage { position: relative; height: 100svh; overflow: hidden; background: #050505; --x: 50vw; --y: 42svh; --r: 15vmax; }
+/* one wall, walked sideways on a pinned stage */
+.nl-run { height: 950svh; }
+.nl-stage { position: relative; height: 100svh; overflow: hidden; background: #141413; }
 .nl-stage::after {
   content: ''; position: absolute; inset: 0; z-index: 10; pointer-events: none;
-  background: radial-gradient(ellipse at 50% 50%, transparent 55%, rgb(0 0 0 / 0.5) 100%);
+  background: radial-gradient(ellipse at 50% 50%, transparent 55%, rgb(0 0 0 / 0.55) 100%);
 }
 
-/* ---------- panes ---------- */
-.nl-pane { position: absolute; inset: 0; --m: 0%; }
-.nl-pane__photo { position: absolute; inset: 0; }
-.nl-pane__photo img { filter: contrast(1.06) saturate(1.05); }
-.nl-pane--wall { z-index: 2; }
-.nl-pane--glass { z-index: 3; }
-.nl-pane--glass[data-i='1'] { z-index: 4; }
-.nl-pane--glass[data-i='2'] { z-index: 5; }
-.nl-pane--glass[data-i='3'] { z-index: 6; }
-/* Break It: keep her head in frame */
-.nl-pane--glass[data-i='3'] .nl-pane__photo img { object-position: 50% 15%; }
-.nl-pane--door { z-index: 9; background: var(--cna-bg); color: var(--ink); display: grid; place-items: center; }
-.nl-pane--glass, .nl-pane--door { --m: 100%; }
-.nl-pane--from-right { clip-path: inset(0 0 0 var(--m)); }
-.nl-pane--from-left { clip-path: inset(0 var(--m) 0 0); }
-
-/* the mirror line, with a faint sheen either side like the edge of glass */
-.nl-line {
-  position: absolute; top: 0; bottom: 0; left: 100%; z-index: 10; width: 2px; translate: -50% 0; opacity: 0; pointer-events: none;
-  background: #fff; box-shadow: 0 0 16px 3px rgb(255 255 255 / 0.55);
-}
-.nl-line::before {
-  content: ''; position: absolute; top: 0; bottom: 0; left: 50%; width: 22vw; translate: -50% 0;
-  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.1) 45%, rgb(255 255 255 / 0.18) 50%, rgb(255 255 255 / 0.1) 55%, transparent);
+/* ---------- tags: sprayed paint, grainy, with soft overspray ---------- */
+.nl-tag { position: relative; margin: 0; line-height: 0.82; white-space: nowrap; pointer-events: none; }
+.nl-tag__w {
+  display: block; font-family: var(--f-display); color: var(--nail-a);
+  padding: 0.25em 0.3em; margin: -0.25em -0.3em; /* room for the overhanging strokes and the mist inside the mask */
+  /* overspray: the paint mists out past the edge of each stroke */
+  text-shadow: 0 0 0.012em rgb(215 38 30 / 0.95), 0 0 0.045em rgb(215 38 30 / 0.4);
+  /* grain: a fine speckle of gaps through the paint and the mist */
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='2.4' numOctaves='1' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 2.6 0 0 0 -0.45'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='2.4' numOctaves='1' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 2.6 0 0 0 -0.45'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E");
+  -webkit-mask-size: 120px; mask-size: 120px;
 }
 
-/* ---------- 0. the dark ---------- */
-.nl-shade {
-  position: absolute; inset: 0; background: #050505; pointer-events: none;
-  -webkit-mask-image: radial-gradient(circle at var(--x) var(--y), transparent 0 var(--r), #000 calc(var(--r) + 14vmax));
-  mask-image: radial-gradient(circle at var(--x) var(--y), transparent 0 var(--r), #000 calc(var(--r) + 14vmax));
+/* grain on other sprayed words (white stencil) */
+.nl-spray {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='2.4' numOctaves='1' seed='9'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 2.6 0 0 0 -0.45'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='2.4' numOctaves='1' seed='9'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 2.6 0 0 0 -0.45'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E");
+  -webkit-mask-size: 120px; mask-size: 120px;
 }
-.nl-title {
-  position: absolute; left: 50%; top: 50%; translate: -50% -50%; margin: 0; pointer-events: none; white-space: nowrap;
-  font-family: var(--f-display); text-transform: uppercase; line-height: 0.8; font-size: min(29vw, 62svh);
-  color: transparent; -webkit-text-stroke: max(3px, 0.012em) var(--nail-a);
-  filter: drop-shadow(0 0 12px rgb(215 38 30 / 0.6));
+
+/* ---------- the wall ---------- */
+.nl-wall {
+  position: absolute; inset: 0; overflow: hidden;
+  background-color: #141413;
+  background-image:
+    radial-gradient(ellipse at 30% 20%, rgb(255 255 255 / 0.05), transparent 60%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 0.6 0 0 0 0 0.6 0 0 0 0 0.55 0 0 0 0.35 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
 }
-.nl-meta { position: absolute; left: max(var(--s-5), env(safe-area-inset-left, 0px)); top: calc(var(--s-9) + env(safe-area-inset-top, 0px)); font-size: 14px; background: var(--nail-bg); padding: 4px 8px; }
+.nl-wall__track {
+  position: absolute; top: 0; bottom: 0; left: 0; display: flex; align-items: center;
+  gap: 7vw; width: max-content; will-change: transform;
+}
+.nl-can { position: absolute; top: 0; left: 0; height: 100%; z-index: 3; pointer-events: none; }
+.nl-walltags { position: absolute; top: 0; left: 0; height: 100%; overflow: hidden; pointer-events: none; }
+.nl-walltag { position: absolute; opacity: 0.85; }
+.nl-walltag .nl-tag__w { text-shadow: none !important; }
+.nl-tag--poster, .nl-tag--title { will-change: transform; } /* own layer: spraying repaints only the tag */
+.nl-walltag.is-white .nl-tag__w { color: #f3efe6; text-shadow: 0 0 0.012em rgb(243 239 230 / 0.95), 0 0 0.045em rgb(243 239 230 / 0.35); }
+.nl-walltag.is-cream .nl-tag__w { color: #e9d9a8; text-shadow: 0 0 0.012em rgb(233 217 168 / 0.95), 0 0 0.045em rgb(233 217 168 / 0.35); }
 .nl-hint {
   position: absolute; z-index: 11; left: 50%; bottom: calc(var(--s-7) + env(safe-area-inset-bottom, 0px)); translate: -50% 0;
   white-space: nowrap; font-size: 14px; color: var(--nail-ink); background: var(--nail-bg); padding: 6px 12px;
 }
 
-/* ---------- track names on the glass ---------- */
-.nl-track {
-  position: absolute; left: max(var(--s-5), 4vw); bottom: calc(var(--s-8) + env(safe-area-inset-bottom, 0px)); margin: 0;
-  display: grid; justify-items: start; gap: var(--s-2); pointer-events: none;
-}
-.nl-pane--from-left .nl-track { left: auto; right: max(var(--s-5), 4vw); justify-items: end; }
-.nl-track__n { font-size: 14px; background: var(--nail-bg); color: var(--nail-ink); padding: 4px 8px; }
-.nl-track__word {
-  font-family: var(--f-display); text-transform: uppercase; line-height: 0.8; font-size: min(22vw, 38svh); white-space: nowrap;
-  color: var(--nail-ink); text-shadow: 0.04em 0.04em 0 var(--nail-a);
-}
+/* ---------- the opening: NAIL sprayed over the first poster ---------- */
+.nl-open { position: relative; flex: none; width: 100vw; height: 100%; }
+.nl-open .nl-poster--hero { position: absolute; right: 7vw; top: 7svh; rotate: 0.8deg; }
+.nl-poster--hero img { object-position: 50% 30%; }
+.nl-open__title { position: absolute; z-index: 2; left: 4vw; top: 52%; translate: 0 -50%; margin: 0; rotate: -7deg; font-weight: 400; }
+.nl-tag--title { font-size: min(36vw, 62svh); }
 
-.nl-track.is-long .nl-track__word { font-size: min(14vw, 30svh); }
+/* ---------- posters ---------- */
+.nl-poster { position: relative; margin: 0; flex: none; height: 86svh; aspect-ratio: 0.72; }
+.nl-poster--track[data-i='0'] { rotate: -1deg; height: 84svh; aspect-ratio: 0.7; }
+.nl-poster--track[data-i='1'] { rotate: 0.6deg; height: 72svh; aspect-ratio: 0.8; }
+.nl-poster--track[data-i='2'] { rotate: -0.5deg; height: 90svh; aspect-ratio: 0.64; }
+.nl-poster--track[data-i='3'] { rotate: 0.8deg; height: 80svh; aspect-ratio: 0.76; }
+.nl-poster--track[data-i='1'] { align-self: flex-start; margin-top: 3svh; }
+.nl-poster--track[data-i='2'] { align-self: flex-end; margin-bottom: 2svh; }
+/* wheatpasted: flat on the wall, printed edge to edge, creased where it was brushed on */
+.nl-poster__paper {
+  position: absolute; inset: 0; overflow: hidden; background: #0b0b0b;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.5);
+  clip-path: polygon(0 0, 100% 0, 100% 91%, 96% 94%, 98% 97%, 93% 100%, 0 100%, 0 12%, 2% 9%, 0 6%);
+}
+.nl-poster__paper::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background:
+    linear-gradient(94deg, transparent 31%, rgb(255 255 255 / 0.09) 32%, rgb(0 0 0 / 0.18) 33%, transparent 35%),
+    linear-gradient(4deg, transparent 58%, rgb(255 255 255 / 0.07) 59%, rgb(0 0 0 / 0.16) 60%, transparent 62%),
+    linear-gradient(-38deg, transparent 76%, rgb(0 0 0 / 0.14) 77%, transparent 79%),
+    radial-gradient(ellipse at 50% 45%, transparent 55%, rgb(0 0 0 / 0.35) 100%);
+}
+/* each poster is printed differently */
+.nl-poster__num { position: absolute; z-index: 1; font: 400 min(16svh, 18vw)/0.8 'Barber', 'Arial Black', sans-serif; }
+.nl-poster__info { position: absolute; z-index: 1; font: 700 15px/1.25 var(--f-mono); letter-spacing: 0.06em; text-transform: uppercase; }
+/* bleed: the photo edge to edge, details on a strip along the bottom */
+.v-bleed .nl-poster__info { left: 0; right: 0; bottom: 0; padding: 10px 4%; background: #ece8dd; color: #0b0b0b; }
+.v-bleed .nl-poster__num { top: 3%; left: 4%; color: #f3efe6; }
+/* red: the photo inset on red stock, a big number underneath */
+.v-red { background: var(--nail-a); }
+.v-red .nl-poster__photo { position: absolute; inset: 5% 6% 24% 6%; width: auto; height: auto; }
+.v-red .nl-poster__num { left: 6%; bottom: 4%; color: #f3efe6; }
+.v-red .nl-poster__info { right: 6%; bottom: 5%; width: 46%; text-align: right; color: #0b0b0b; }
+/* bw: a grey print with a black band on top and the number in red */
+.v-bw .nl-poster__photo img { filter: grayscale(1) contrast(1.25) brightness(0.95); }
+.v-bw .nl-poster__info { left: 0; right: 0; top: 0; padding: 12px 5%; background: #0b0b0b; color: #f3efe6; }
+.v-bw .nl-poster__num { right: 5%; bottom: 3%; color: var(--nail-a); }
+/* cream: photo on top, a black block of type below */
+.v-cream { background: #ece8dd; }
+.v-cream .nl-poster__photo { position: absolute; inset: 0 0 28% 0; width: auto; height: auto; }
+.v-cream .nl-poster__num { left: 5%; bottom: 4%; color: #0b0b0b; }
+.v-cream .nl-poster__info { right: 5%; bottom: 6%; width: 50%; text-align: right; color: #0b0b0b; }
+/* black: a squarer photo on black, a red band through the middle of the type */
+.v-black { background: #0b0b0b; }
+.v-black .nl-poster__photo { position: absolute; inset: 7% 7% 30% 7%; width: auto; height: auto; }
+.v-black .nl-poster__num { left: 7%; bottom: 5%; color: #f3efe6; }
+.v-black .nl-poster__info { right: 7%; bottom: 9%; padding: 6px 8px; background: var(--nail-a); color: #fff; }
+.nl-poster__photo { position: relative; display: block; width: 100%; height: 100%; }
+.nl-poster__photo img { width: 100%; height: 100%; object-fit: cover; filter: contrast(1.08) saturate(1.05); }
+.nl-poster--track[data-i='0'] img { object-position: 62% 30%; }
+.nl-poster--track[data-i='1'] img { object-position: 45% 25%; }
+.nl-poster--track[data-i='2'] img { object-position: 50% 45%; }
+.nl-rip img { object-position: 50% 15%; }
+.nl-birth img { object-position: 50% 10%; }
+/* titles sprayed over the poster, running off it onto the wall */
+.nl-tag--poster { position: absolute; left: -12%; bottom: 6%; font-size: min(30svh, 34vw); rotate: -7deg; }
+.nl-poster--track[data-i='1'] .nl-tag--poster { left: auto; right: -4%; bottom: auto; top: 50%; rotate: 5deg; }
+.nl-poster--track[data-i='2'] .nl-tag--poster { left: -2%; bottom: 10%; rotate: -4deg; }
+.nl-poster--break .nl-tag--poster { left: -6%; bottom: 30%; font-size: min(22svh, 24vw); rotate: -6deg; }
+.nl-poster--break .nl-birth .nl-tag--poster { font-size: min(30svh, 34vw); }
 
-/* ---------- break: shards over the void ---------- */
-.nl-void { position: absolute; inset: 0; z-index: 1; background: #050505; overflow: hidden; }
-.nl-void .nl-pane__photo img { filter: brightness(0.7) contrast(1.1); object-position: 50% 8%; }
-.nl-birth {
-  position: absolute; left: 50%; top: 50%; translate: -50% -50%; margin: 0; opacity: 0;
-  display: grid; justify-items: center; gap: var(--s-3); pointer-events: none;
-}
-.nl-birth .label { font-size: 14px; background: var(--nail-bg); color: var(--nail-ink); padding: 4px 8px; }
-.nl-birth__word {
-  font-family: var(--f-display); text-transform: uppercase; line-height: 0.85; font-size: min(20vw, 36svh);
-  color: var(--nail-ink); text-shadow: 0.04em 0.04em 0 var(--nail-a);
-}
-.nl-shards { position: absolute; inset: 0; z-index: 7; opacity: 0; }
-.nl-shard { position: absolute; inset: 0; background: 50% 15% / cover no-repeat; will-change: transform; }
-.nl-cracks { position: absolute; inset: 0; z-index: 8; width: 100%; height: 100%; pointer-events: none; }
-/* hidden until the hit: nothing of the crack shows before it */
-.nl-cracks {
-  --cr: -4vmax; opacity: 0;
-  -webkit-mask-image: radial-gradient(circle at var(--cx) var(--cy), #000 var(--cr), transparent calc(var(--cr) + 2vmax));
-  mask-image: radial-gradient(circle at var(--cx) var(--cy), #000 var(--cr), transparent calc(var(--cr) + 2vmax));
-}
-.nl-cracks .sh path { fill: rgb(0 0 0 / 0.5); }
-.nl-cracks .hl path { fill: rgb(255 255 255 / 0.9); }
-/* the crushed spot where it was hit */
-.nl-impact {
-  position: absolute; z-index: 8; width: 9vmax; height: 9vmax; translate: -50% -50%; border-radius: 50%; opacity: 0; pointer-events: none;
-  background: radial-gradient(circle, rgb(255 255 255 / 0.85) 0 8%, rgb(255 255 255 / 0.35) 22%, rgb(255 255 255 / 0.08) 45%, transparent 70%);
-  mix-blend-mode: screen;
-}
+/* Break It is pasted over Birth; it tears down a jagged line */
+.nl-birth, .nl-rip { position: absolute; inset: 0; height: auto; margin: 0; }
+.nl-rip--l { clip-path: polygon(-60% -60%, 52% -60%, 52% 0%, 47% 9%, 54% 21%, 46% 34%, 53% 47%, 45% 61%, 52% 74%, 47% 88%, 51% 100%, 51% 160%, -60% 160%); }
+.nl-rip--r { clip-path: polygon(52% -60%, 160% -60%, 160% 160%, 51% 160%, 51% 100%, 47% 88%, 52% 74%, 45% 61%, 53% 47%, 46% 34%, 54% 21%, 47% 9%, 52% 0%); }
 
-/* ---------- the door ---------- */
-.nl-door { display: grid; justify-items: start; text-decoration: none; }
-.nl-door__word { font-family: var(--f-display); text-transform: uppercase; line-height: 0.85; font-size: min(12vw, 26svh); text-shadow: 0.04em 0.04em 0 var(--cna-a); }
-.nl-door:hover .nl-door__word { animation: nl-jitter 0.12s steps(2) infinite; }
-@keyframes nl-jitter { 50% { transform: translate(2px, -2px) rotate(-0.6deg); } }
-.nl-door__ring { position: absolute; bottom: calc(var(--s-7) + env(safe-area-inset-bottom, 0px)); }
+/* stickers */
+.nl-sticker {
+  position: absolute; z-index: 2; font: 700 16px/1 var(--f-mono); letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap;
+  padding: 10px 14px; border-radius: 6px; box-shadow: 0 2px 6px rgb(0 0 0 / 0.5);
+}
+.nl-sticker--red { background: var(--nail-a); color: #fff; }
+.nl-sticker--white { background: #ece8dd; color: #0b0b0b; }
+.nl-sticker--black { background: #0b0b0b; color: var(--nail-ink); border: 2px solid var(--nail-ink); }
+.nl-sticker--feat { background: var(--nail-a); color: #fff; text-transform: none; font-size: 17px; right: -5%; top: 16%; rotate: 4deg; }
+
+/* ---------- the end of the wall ---------- */
+.nl-end { position: relative; z-index: 3; flex: none; width: 60vw; height: 100%; display: grid; place-items: center; }
+/* the way out is a flyer on the wall, with tear-off tabs along the bottom */
+.nl-flyer {
+  position: relative; width: min(26vw, 38svh); padding: 7% 7% 0; background: #ece8dd; color: #0b0b0b; rotate: -1.5deg;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.5);
+}
+.nl-flyer__head { margin: 0; font: 400 min(3.2vw, 5.4svh)/0.9 'Barber', 'Arial Black', sans-serif; text-transform: uppercase; color: var(--nail-a); }
+.nl-flyer__sub { margin: 10px 0 18px; font: 700 14px/1.2 var(--f-mono); letter-spacing: 0.06em; text-transform: uppercase; }
+.nl-flyer__tabs { display: grid; grid-template-columns: 1fr 1fr; margin: 0 -7.7%; border-top: 2px dashed #0b0b0b; }
+.nl-flyer__tab {
+  display: block; padding: 14px 10px; font: 700 14px/1.25 var(--f-mono); letter-spacing: 0.04em; text-transform: uppercase;
+  color: #0b0b0b; text-decoration: none; background: #ece8dd; transition: background 0.2s, color 0.2s;
+}
+.nl-flyer__tab + .nl-flyer__tab { border-left: 2px dashed #0b0b0b; }
+/* one tab already taken, the way they always are */
+.nl-flyer__tab:last-child { rotate: 4deg; translate: 2px 6px; box-shadow: 0 2px 3px rgb(0 0 0 / 0.35); }
+.nl-flyer__tab:hover, .nl-flyer__tab:focus-visible { background: var(--nail-a); color: #fff; }
 
 @media (max-width: 700px) {
-  .nl-title { font-size: 29vw; }
-  .nl-track__word { font-size: 22vw; }
-  .nl-track.is-long .nl-track__word { font-size: 15vw; }
-  .nl-birth__word { font-size: 22vw; }
-  .nl-door__word { font-size: 10.5vw; }
+  .nl-wall__track { gap: 16vw; }
+  .nl-poster, .nl-poster--track[data-i] { height: auto; width: 78vw; }
+  .nl-poster__num { font-size: 15vw; }
+  .nl-poster__info { font-size: 13px; }
+  .nl-open .nl-poster--hero { right: 5vw; top: auto; bottom: 14svh; width: 74vw; }
+  .nl-open__title { left: 3vw; top: 26%; }
+  .nl-tag--title { font-size: 46vw; }
+  .nl-poster--track[data-i='1'] { margin-top: 14svh; }
+  .nl-poster--track[data-i='2'] { margin-bottom: 12svh; }
+  .nl-tag--poster { font-size: 26vw; }
+  .nl-poster--break .nl-tag--poster { font-size: 19vw; }
+  .nl-poster--break .nl-birth .nl-tag--poster { font-size: 26vw; }
+  .nl-end { width: 100vw; }
+  .nl-flyer { width: 64vw; }
+  .nl-flyer__head { font-size: 7.5vw; }
+  .nl-sticker { font-size: 14px; padding: 8px 10px; }
 }
 
-/* Westgate is tall and narrow, so it can stand much taller than Barber did */
-.nl-title { font-size: min(60vw, 84svh); line-height: 0.78; }
-.nl-track__word { font-size: min(34vw, 62svh); }
-.nl-track.is-long .nl-track__word { font-size: min(22vw, 50svh); }
-.nl-birth__word { font-size: min(34vw, 60svh); }
-.nl-door__word { font-size: min(20vw, 34svh); }
-@media (max-width: 700px) {
-  .nl-title { font-size: 52vw; }
-  .nl-track__word { font-size: 34vw; }
-  .nl-track.is-long .nl-track__word { font-size: 22vw; }
-  .nl-birth__word { font-size: 34vw; }
-  .nl-door__word { font-size: 17vw; }
-}
+/* ---------- paste-ups covering the wall ---------- */
+.nl-paste { position: absolute; top: 0; left: 0; height: 100%; overflow: hidden; pointer-events: none; }
+.nl-scrap { position: absolute; display: block; overflow: hidden; opacity: 0.82; } /* knocked back so the track posters lead */
+.nl-scrap--photo { background: #0b0b0b; }
+.nl-scrap--photo img { width: 100%; height: 100%; object-fit: cover; display: block; filter: brightness(0.8); }
+.nl-scrap--photo.is-bw img { filter: grayscale(1) contrast(1.25) brightness(0.8); }
+.nl-scrap--photo.is-red { background: var(--nail-a); }
+.nl-scrap--photo.is-red img { filter: grayscale(1) sepia(1) saturate(6) hue-rotate(-28deg) contrast(1.2) brightness(0.75); }
+.nl-scrap--type { display: grid; place-items: center; padding: 6px; text-align: center; line-height: 0.9; text-transform: uppercase; white-space: nowrap; }
+.nl-scrap--type.f-barber { font-family: 'Barber', 'Arial Black', sans-serif; }
+.nl-scrap--type.f-mono { font-family: var(--f-mono); font-weight: 700; letter-spacing: 0.04em; }
+.nl-scrap--type.f-tag { font-family: var(--f-nail); text-transform: none; }
+.nl-scrap.is-cream { background: #ece8dd; color: #0b0b0b; }
+.nl-scrap.is-red { background: var(--nail-a); color: #f3efe6; }
+.nl-scrap.is-black { background: #0b0b0b; color: #f3efe6; }
+.nl-scrap.is-olive { background: var(--nail-b); color: #0b0b0b; }
+.nl-scrap--run { display: flex; gap: 3px; padding: 3px; background: #0b0b0b; }
+.nl-scrap--run span { flex: 1; display: grid; align-content: center; justify-items: center; gap: 4px; background: repeating-linear-gradient(0deg, var(--nail-a) 0 10px, #ece8dd 10px 20px); }
+.nl-scrap--run.is-cream span { background: repeating-linear-gradient(0deg, #ece8dd 0 10px, #c9c4b6 10px 20px); }
+.nl-scrap--run b { font: 400 22px/1 'Barber', sans-serif; text-transform: uppercase; background: #0b0b0b; color: #f3efe6; padding: 3px 4px; }
+.nl-scrap--run i { font: 700 13px/1 var(--f-mono); font-style: normal; background: #f3efe6; color: #0b0b0b; padding: 2px 3px; }
+.nl-scrap--torn { background: #d9d3c4; box-shadow: none; }
+.nl-scrap--sticker { width: auto; height: auto; padding: 6px 9px; border-radius: 5px; font: 700 14px/1 var(--f-mono); text-transform: uppercase; z-index: 1; opacity: 1; }

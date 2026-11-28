@@ -11,3 +11,6 @@ yves fonts/
 # local tooling
 .claude/
 .vscode/
+
+# fonts whose licence does not allow web serving (local preview only)
+public/fonts/Scrawler_3rd.otf

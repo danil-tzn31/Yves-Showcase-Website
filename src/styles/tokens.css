@@ -33,7 +33,7 @@
   --f-loop: 'Mini Mochi', 'Barber', 'Arial Black', sans-serif;      /* + Parasitype */
   --f-idid: 'Patriot', 'Barber', 'Arial Black', sans-serif;         /* + Finesse italic */
   --f-soft: 'Paint', 'Courier New', monospace;                      /* old-PC bitmap, titles only */
-  --f-nail: 'Scrawler', 'Caffeine', 'Comic Sans MS', cursive;      /* graffiti tags; Scrawler is local-only (licence), Caffeine stands in when it's missing */
+  --f-nail: 'Don Graffiti', 'Caffeine', 'Comic Sans MS', cursive;  /* graffiti tags */
   --f-hand: 'Caffeine', 'Comic Sans MS', cursive;
 
   --t-xs: 0.8125rem;                        /* 13 */

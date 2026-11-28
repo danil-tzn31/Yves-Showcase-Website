@@ -143,7 +143,7 @@
   position: relative; width: min(26vw, 38svh); padding: 7% 7% 0; background: #ece8dd; color: #0b0b0b; rotate: -1.5deg;
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.5);
 }
-.nl-flyer__head { margin: 0; font: 400 min(3.2vw, 5.4svh)/0.9 'Barber', 'Arial Black', sans-serif; text-transform: uppercase; color: var(--nail-a); }
+.nl-flyer__head { margin: 0; font: 400 min(3.6vw, 6svh)/0.95 var(--f-nail); text-transform: uppercase; color: var(--nail-a); }
 .nl-flyer__sub { margin: 10px 0 18px; font: 700 14px/1.2 var(--f-mono); letter-spacing: 0.06em; text-transform: uppercase; }
 .nl-flyer__tabs { display: grid; grid-template-columns: 1fr 1fr; margin: 0 -7.7%; border-top: 2px dashed #0b0b0b; }
 .nl-flyer__tab {

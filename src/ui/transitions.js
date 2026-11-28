@@ -8,7 +8,7 @@ import { byId } from '../data/eras.js'
  *   Loop       water rises with goldfish, then drains away
  *   I Did      halftone dots swell out from where you clicked, then shrink away
  *   Soft Error error windows pile up until one fills the screen, then they all close
- *   Nail       a dark pane sweeps across behind a line of light, like the mirror
+ *   Nail       spray paint covers the screen in sweeping passes, then a cloth wipes it off, across and back
  */
 
 const BASE = import.meta.env.BASE_URL
@@ -109,29 +109,114 @@ const THEMES = {
   },
 
   nail(swap, { into }) {
-    // a crack running top to bottom near the middle, jagged
-    const pts = Array.from({ length: 11 }, (_, i) => [50 + (i === 0 || i === 10 ? 0 : (Math.random() - 0.5) * 14), i * 10])
-    const crack = pts.map(([x, y]) => `${x}% ${y}%`).join(', ')
-    const half = (k, edge) => `<div class="tx-glass tx-glass--${k}" style="clip-path: polygon(${edge} 0%, ${crack}, ${edge} 100%)"><i class="tx-sheen"></i></div>`
-    const w = layer('tx--mirror', `${half('l', '0%')}${half('r', '100%')}<svg class="tx-crack" viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="${pts.map(p => p.join(',')).join(' ')}"/></svg>`)
-    const line = layer('tx--lineholder', '<i class="tx-line"></i>').firstElementChild
-    // into Nail the pane slides in from the right, back out it comes from the left
-    const a = into ? ['inset(0% 0% 0% 100%)', 'inset(0% 0% 0% 0%)'] : ['inset(0% 100% 0% 0%)', 'inset(0% 0% 0% 0%)']
-    const l = into ? ['100%', '0%'] : ['0%', '100%']
-    return gsap.timeline({ onComplete: () => (w.remove(), line.parentElement.remove()) })
-      .set(line, { left: l[0], autoAlpha: 1 })
-      .fromTo(w, { clipPath: a[0] }, { clipPath: a[1], duration: 1.15, ease: 'power3.inOut' })
-      .to(line, { left: l[1], duration: 1.15, ease: 'power3.inOut' }, 0)
-      .to(line, { autoAlpha: 0, duration: 0.3 }, 1)
-      // light slides across the glass while it holds
-      .fromTo(w.querySelectorAll('.tx-sheen'), { xPercent: into ? 120 : -120 }, { xPercent: into ? -120 : 120, duration: 1.2, ease: 'sine.inOut' }, 0.4)
-      .add(swap, 1.2)
-      // then it cracks down the middle, and the two halves fall away to show the room
-      .fromTo(w.querySelector('.tx-crack'), { clipPath: 'inset(0% 0% 100% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.35, ease: 'power2.in' }, 1.35)
-      .to(w.querySelector('.tx-glass--l'), { xPercent: -14, yPercent: 8, rotation: -5, autoAlpha: 0, duration: 1.1, ease: 'power2.in' }, 1.75)
-      .to(w.querySelector('.tx-glass--r'), { xPercent: 14, yPercent: 10, rotation: 4, autoAlpha: 0, duration: 1.1, ease: 'power2.in' }, 1.78)
-      .to(w.querySelector('.tx-crack'), { autoAlpha: 0, duration: 0.3 }, 1.8)
-  }
+    // a can sweeps back and forth until the screen is solid red, then a cloth wipes it off
+    const w = layer('tx--spray', '<canvas></canvas>')
+    const c = w.querySelector('canvas')
+    const S = 0.5
+    const W = (c.width = Math.round(innerWidth * S))
+    const H = (c.height = Math.round(innerHeight * S))
+    const g = c.getContext('2d')
+    const red = css('--nail-a') || '#d7261e'
+    const ROWS = 5
+    const R = (H / ROWS) * 1.3 // spray radius: each pass overlaps well into the next
+    // the can's path: left to right, down a row, right to left...
+    const at = t => {
+      const row = Math.min(ROWS - 1, Math.floor(t * ROWS))
+      const f = t * ROWS - row
+      const x = (row % 2 ? 1 - f : f) * (W + R * 2) - R
+      return [x, (row + 0.5) * (H / ROWS) + Math.sin(f * Math.PI * 2) * R * 0.15]
+    }
+    const burst = (x, y) => {
+      // a soft core and a speckled halo of fine dots
+      const grd = g.createRadialGradient(x, y, 0, x, y, R)
+      grd.addColorStop(0, red)
+      grd.addColorStop(0.4, red)
+      grd.addColorStop(0.75, 'rgb(215 38 30 / 0)')
+      g.globalAlpha = 0.5
+      g.fillStyle = grd
+      g.fillRect(x - R, y - R, R * 2, R * 2)
+      g.globalAlpha = 0.8
+      g.fillStyle = red
+      for (let i = 0; i < 140; i++) {
+        const a = Math.random() * Math.PI * 2
+        const d = R * (0.3 + Math.pow(Math.random(), 0.7) * 1.05)
+        const s = Math.random() * 1.6 + 0.4
+        g.fillRect(x + Math.cos(a) * d, y + Math.sin(a) * d, s, s)
+      }
+      g.globalAlpha = 1
+    }
+    const can = { p: 0, done: 0, fill: 0 }
+    const spray = () => {
+      // fill in every step along the path since the last frame, so fast frames leave no gaps
+      const step = R * 0.18
+      const len = ROWS * (W + R * 2)
+      let t = can.done
+      while (t < can.p) {
+        const [x, y] = at(t)
+        burst(x, y)
+        t += step / len
+      }
+      can.done = t
+      // the last layer settles into solid paint
+      if (can.fill > 0) {
+        g.globalAlpha = can.fill * 0.25
+        g.fillStyle = red
+        g.fillRect(0, 0, W, H)
+        g.globalAlpha = 1
+      }
+    }
+    // the wipe: a cloth dragged across the top half, then back along the bottom half,
+    // each swipe a shallow arc, soft at the edges where the cloth lifts
+    const dir = into ? 1 : -1
+    const SW = [{ y: 0.27, arc: -0.06 }, { y: 0.75, arc: 0.06 }]
+    const swipeAt = (k, f) => {
+      const s = SW[k]
+      // the second swipe comes back the other way
+      const u = (dir > 0) === (k === 0) ? f : 1 - f
+      return [u * (W * 1.3) - W * 0.15, (s.y + s.arc * Math.sin(u * Math.PI)) * H]
+    }
+    const cloth = { p: 0, done: 0 }
+    const rub = () => {
+      g.save()
+      g.globalCompositeOperation = 'destination-out'
+      g.lineCap = 'round'
+      g.lineWidth = H * 0.62
+      g.shadowColor = '#000'
+      g.shadowBlur = H * 0.08
+      g.globalAlpha = 0.6
+      const n = SW.length
+      let t = cloth.done
+      while (t < cloth.p) {
+        const k = Math.min(n - 1, Math.floor(t * n))
+        const f = t * n - k
+        const t2 = Math.min(cloth.p, t + 0.012)
+        const k2 = Math.min(n - 1, Math.floor(t2 * n))
+        const f2 = k2 === k ? t2 * n - k : 1
+        const [x1, y1] = swipeAt(k, f)
+        const [x2, y2] = swipeAt(k, f2)
+        g.beginPath()
+        g.moveTo(x1, y1)
+        g.lineTo(x2, y2)
+        g.stroke()
+        t = k2 === k ? t2 : (k + 1) / n
+      }
+      cloth.done = t
+      g.restore()
+    }
+    return gsap.timeline({ onComplete: () => w.remove() })
+      .to(can, { p: 1, duration: 1.1, ease: 'power1.inOut', onUpdate: spray })
+      // the paint builds up behind the passes so nothing shows through by the end
+      .to(can, { fill: 1, duration: 0.5, onUpdate: spray }, 0.65)
+      .add(() => {
+        g.globalAlpha = 1
+        g.fillStyle = red
+        g.fillRect(0, 0, W, H)
+      })
+      .add(swap, '+=0.15')
+      .to(cloth, { p: 1, duration: 1.15, ease: 'sine.inOut', onUpdate: rub }, '+=0.1')
+      // whatever the cloth smeared is gone as it lifts away
+      .to(c, { opacity: 0, duration: 0.35, ease: 'power1.out' }, '-=0.25')
+  },
 }
 
 /** Play the transition for `theme` (an era id). Returns the timeline, or null if there is none. */

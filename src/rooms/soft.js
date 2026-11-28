@@ -88,11 +88,11 @@ export function createSoft() {
       </div>
       <footer class="se-bar">
         <span class="se-bar__os label">soft error os</span>
-        <div class="se-bar__dock" aria-label="Closed windows"></div>
-        <div class="se-bar__strip" aria-label="Your shots"></div>
+        <div class="se-bar__dock" role="group" aria-label="Closed windows"></div>
+        <div class="se-bar__strip" role="group" aria-label="Your shots"></div>
         <div class="se-map" aria-hidden="true"><i></i></div>
       </footer>
-      <p class="se-hint label" aria-hidden="true">drag to explore · click a photo to capture it</p>
+      <p class="se-hint label" aria-hidden="true">drag to explore · ${matchMedia('(hover: none)').matches ? 'tap' : 'click'} a photo to capture it</p>
     `
     stage = el.querySelector('.se-stage')
     dock = el.querySelector('.se-bar__dock')
@@ -117,6 +117,15 @@ export function createSoft() {
       else if (e.key === 'ArrowUp') cam.ty += step
       else if (e.key === 'ArrowDown') cam.ty -= step
       else return
+      clampCam()
+    })
+    // tabbing to a window somewhere off screen pans the floor over to it
+    stage.addEventListener('focusin', e => {
+      const win = e.target.closest('.se-win')
+      if (!win) return
+      stage.scrollLeft = stage.scrollTop = 0 // the browser may try to scroll it into view itself
+      cam.tx = innerWidth / 2 - (win.offsetLeft + win.offsetWidth / 2)
+      cam.ty = (innerHeight - barH()) / 2 - (win.offsetTop + win.offsetHeight / 2)
       clampCam()
     })
     addEventListener('resize', () => !el.hidden && layout())

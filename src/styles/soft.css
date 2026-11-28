@@ -105,6 +105,7 @@
 .se-caret { animation: blink 1s steps(1) infinite; }
 
 .se-win--deluxe { background: var(--soft-b); }
+.se-win--deluxe .se-err { color: #9a0f14; } /* darker red so it reads on the pink window */
 .se-win--next .se-win__body { gap: var(--s-3); }
 .se-win--next .btn { font-size: 15px; text-align: center; }
 
@@ -149,7 +150,7 @@ body[data-era='soft'] .cursor[data-state='shoot']::after {
 @media (max-width: 700px) {
   .se-win { min-width: 180px; box-shadow: 6px 6px 0 var(--soft-ink); }
   .se-map { display: none; }
-  .se-hint { font-size: 13px; letter-spacing: 0.06em; }
-  body[data-era='soft'] .roomtag { width: 210px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); line-height: 1.25; }
-  .se-bar__dock { margin-left: 210px; }
+  .se-hint { font-size: 13px; letter-spacing: 0.06em; white-space: normal; text-align: center; width: max-content; max-width: calc(100vw - 32px); }
+  body[data-era='soft'] .roomtag { white-space: nowrap; letter-spacing: 0.04em; bottom: calc(22px + env(safe-area-inset-bottom, 0px)); }
+  .se-bar__dock { margin-left: 262px; }
 }

@@ -124,6 +124,9 @@ export function createIdid() {
   function enter() {
     scroller.scrollTop = 0
     smooth = createSmooth({ wrapper: scroller, content: scroller.firstElementChild })
+    // focus the room's own scroller so the keyboard (arrows, space, page up/down) scrolls it
+    scroller.tabIndex = -1
+    scroller.focus({ preventScroll: true })
     ScrollTrigger.defaults({ scroller })
     if (!painted) paintAll()
 

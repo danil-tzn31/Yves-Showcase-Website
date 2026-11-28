@@ -55,7 +55,7 @@ export function createRing() {
         </ul>
       </div>
       <p class="ring__hint label">scroll · drag · enter</p>
-      <img class="ring__fish" src="${import.meta.env.BASE_URL}img/goldfish.png" alt="" aria-hidden="true">
+      <img class="ring__fish" src="${import.meta.env.BASE_URL}img/goldfish.webp" alt="" aria-hidden="true">
     `
     wrap = el.querySelector('.ring__wrap')
     ghost = el.querySelector('.ring__ghost span')

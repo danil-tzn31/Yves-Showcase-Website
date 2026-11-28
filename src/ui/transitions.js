@@ -27,7 +27,7 @@ const THEMES = {
   loop(swap, { into }) {
     const dir = into ? 1 : -1
     const wave = cls => `<div class="tx-sea ${cls}"><svg class="tx-wave" viewBox="0 0 200 20" preserveAspectRatio="none"><path d="M0 10 C12.5 2 37.5 2 50 10 S87.5 18 100 10 S137.5 2 150 10 S187.5 18 200 10 V20 H0 Z"/></svg></div>`
-    const fish = (k, size) => `<img class="tx-fish tx-fish--${k}" style="--w:${size}" src="${BASE}img/goldfish.png" alt="">`
+    const fish = (k, size) => `<img class="tx-fish tx-fish--${k}" style="--w:${size}" src="${BASE}img/goldfish.webp" alt="">`
     const w = layer('tx--water', `${wave('tx-sea--back')}${wave('tx-sea--mid')}${fish(1, 'min(26vw, 200px)')}${fish(2, 'min(14vw, 110px)')}${wave('tx-sea--front')}`)
     const seas = [...w.querySelectorAll('.tx-sea')]
     const waves = [...w.querySelectorAll('.tx-wave')]

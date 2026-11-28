@@ -6,7 +6,7 @@ import { setProgress } from '../ui/hud.js'
 import '../styles/loop.css'
 
 const era = byId.loop
-const FISH = `${import.meta.env.BASE_URL}img/goldfish.png`
+const FISH = `${import.meta.env.BASE_URL}img/goldfish.webp`
 // one photo per track: Diorama, Loop, Afterglow, Goldfish
 const PHOTOS = ['Loop1', 'Loop6', 'Loop4', 'Loop5']
 
@@ -185,6 +185,9 @@ export function createLoop() {
     scroller.scrollTop = 0
     fitGate()
     smooth = createSmooth({ wrapper: scroller, content: scroller.firstElementChild })
+    // focus the room's own scroller so the keyboard (arrows, space, page up/down) scrolls it
+    scroller.tabIndex = -1
+    scroller.focus({ preventScroll: true })
     ScrollTrigger.defaults({ scroller })
 
     ctx = gsap.context(() => {

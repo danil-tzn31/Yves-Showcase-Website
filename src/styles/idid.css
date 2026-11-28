@@ -50,7 +50,7 @@
 .id-pair__word {
   position: absolute; left: 30%; top: 50%; translate: 0 -50%; z-index: 4; pointer-events: none;
   font-family: var(--f-outline); text-transform: uppercase; white-space: nowrap; line-height: 0.8;
-  font-size: min(30vw, 44svh); color: #fff; mix-blend-mode: difference;
+  font-size: min(30vw, 44svh); color: var(--idid-b); /* the Dim cobalt; the old white difference blend turned it teal over the red */
 }
 
 /* ---------- 4. tracklist ---------- */

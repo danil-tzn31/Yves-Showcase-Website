@@ -216,7 +216,7 @@ export function createIdid() {
       })
 
       // the tracklist and the bloom arrive as the page drops onto them
-      tl.from(q('.id-list__row'), { xPercent: 40, opacity: 0, stagger: innerHeight * 0.08, duration: innerHeight * 0.5, ease: 'expo.out' }, at.get(q('.id-list')[0]) + innerHeight * 0.3)
+      tl.from(q('.id-list__row'), { xPercent: -40, opacity: 0, stagger: innerHeight * 0.08, duration: innerHeight * 0.5, ease: 'expo.out' }, at.get(q('.id-list')[0]) + innerHeight * 0.3)
       tl.from(q('.id-bloom .id-flower'), { scale: 0, rotation: -180, stagger: { each: innerHeight * 0.03, from: 'random' }, duration: innerHeight * 0.5, ease: 'back.out(1.7)' }, at.get(q('.id-bloom')[0]) + innerHeight * 0.2)
     }, el)
 

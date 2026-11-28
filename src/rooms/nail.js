@@ -21,7 +21,7 @@ const HOLD = 1.6
 /*
  * Room 4 · Nail (2026). One long graffiti wall, walked sideways. Every photo is a poster pasted on it,
  * every title is sprayed over its poster, and your cursor is a spray can. On Break It the camera stops,
- * the poster is ripped in two and falls away to show Birth pasted underneath. The wall ends on the way back.
+ * the poster's paste gives way and it falls off the wall, showing Birth pasted underneath. The wall ends on the way back.
  */
 export function createNail() {
   const el = document.createElement('section')
@@ -66,8 +66,7 @@ export function createNail() {
 
                   <figure class="nl-poster nl-poster--track nl-poster--cream nl-poster--break" data-i="3">
                     <div class="nl-poster nl-birth">${poster(BIRTH)}</div>
-                    <div class="nl-rip nl-rip--l">${poster(BREAK)}</div>
-                    <div class="nl-rip nl-rip--r">${poster(BREAK)}</div>
+                    <div class="nl-drop">${poster(BREAK)}${sticker('17 · 04', 'black', 'left:30%;bottom:-2%;rotate:-6deg')}</div>
                   </figure>
 
                   <footer class="nl-end">
@@ -82,7 +81,6 @@ export function createNail() {
                   </footer>
 
                   ${sticker('4th EP', 'white', 'left:31%;top:84%;rotate:5deg')}
-                  ${sticker('17 · 04', 'black', 'left:74%;top:88%;rotate:-6deg')}
                 </div>
               </div>
               <p class="nl-hint label" aria-hidden="true">move to spray · scroll</p>
@@ -347,13 +345,16 @@ export function createNail() {
         .to(track, { x: -dist, duration: (dist - xb) / W }, w0 + xb / W + HOLD)
 
       // the posters are already up; their titles are sprayed over them as they come into view
-      q('.nl-poster--track').forEach(p => sprayOn(tl, p.querySelectorAll(':scope > .nl-tag .nl-tag__w, :scope > .nl-rip .nl-tag__w'), inView(p) + 0.15))
+      q('.nl-poster--track').forEach(p => sprayOn(tl, p.querySelectorAll(':scope > .nl-tag .nl-tag__w, :scope > .nl-drop .nl-tag__w'), inView(p) + 0.15))
 
-      // Break It: torn down the middle, the halves peel and fall, Birth is under it
+      // Break It: the paste gives way. one top corner lets go and it sags from the other, then it drops off the wall
       const tb = w0 + xb / W
+      const drop = q('.nl-drop')
       gsap.set(q('.nl-birth .nl-tag__w'), { clipPath: 'inset(-30% 100% -40% -20%)' })
-      tl.to(q('.nl-rip--l'), { xPercent: -30, yPercent: 175, rotation: -24, duration: 0.9, ease: 'power2.in' }, tb + 0.3)
-        .to(q('.nl-rip--r'), { xPercent: 26, yPercent: 185, rotation: 18, duration: 0.95, ease: 'power2.in' }, tb + 0.38)
+      gsap.set(drop, { transformOrigin: '92% 4%' })
+      tl.to(drop, { rotation: -9, duration: 0.35, ease: 'power1.out' }, tb + 0.25)
+        .to(drop, { rotation: -5, duration: 0.15, ease: 'sine.inOut' }, tb + 0.6)
+        .to(drop, { yPercent: 160, xPercent: -6, rotation: -16, duration: 0.7, ease: 'power2.in' }, tb + 0.75)
       sprayOn(tl, q('.nl-birth .nl-tag__w'), tb + 1.15, 0.35)
 
       tl.to({}, { duration: 0.3 })

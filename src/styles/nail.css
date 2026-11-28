@@ -106,19 +106,19 @@
 .nl-poster--track[data-i='0'] img { object-position: 62% 30%; }
 .nl-poster--track[data-i='1'] img { object-position: 45% 25%; }
 .nl-poster--track[data-i='2'] img { object-position: 50% 45%; }
-.nl-rip img { object-position: 50% 15%; }
+.nl-drop img { object-position: 50% 15%; }
 .nl-birth img { object-position: 50% 10%; }
 /* titles sprayed over the poster, running off it onto the wall */
 .nl-tag--poster { position: absolute; left: -12%; bottom: 6%; font-size: min(30svh, 34vw); rotate: -7deg; }
 .nl-poster--track[data-i='1'] .nl-tag--poster { left: auto; right: -4%; bottom: auto; top: 50%; rotate: 5deg; }
 .nl-poster--track[data-i='2'] .nl-tag--poster { left: -2%; bottom: 10%; rotate: -4deg; }
-.nl-poster--break .nl-tag--poster { left: -6%; bottom: 30%; font-size: min(22svh, 24vw); rotate: -6deg; }
+.nl-poster--break .nl-tag--poster { left: 2%; right: 2%; bottom: 29%; font-size: min(16.5svh, 19vw); rotate: -5deg; text-align: center; white-space: nowrap; }
 .nl-poster--break .nl-birth .nl-tag--poster { font-size: min(30svh, 34vw); }
 
-/* Break It is pasted over Birth; it tears down a jagged line */
-.nl-birth, .nl-rip { position: absolute; inset: 0; height: auto; margin: 0; }
-.nl-rip--l { clip-path: polygon(-60% -60%, 52% -60%, 52% 0%, 47% 9%, 54% 21%, 46% 34%, 53% 47%, 45% 61%, 52% 74%, 47% 88%, 51% 100%, 51% 160%, -60% 160%); }
-.nl-rip--r { clip-path: polygon(52% -60%, 160% -60%, 160% 160%, 51% 160%, 51% 100%, 47% 88%, 52% 74%, 45% 61%, 53% 47%, 46% 34%, 54% 21%, 47% 9%, 52% 0%); }
+/* Break It is pasted over Birth; it comes unstuck and falls */
+.nl-birth, .nl-drop { position: absolute; inset: 0; height: auto; margin: 0; }
+.nl-drop { will-change: transform; }
+.nl-poster--break { z-index: 2; } /* nothing from the wall sits on top of it, so the whole poster falls clean */
 
 /* stickers */
 .nl-sticker {
@@ -160,7 +160,7 @@
   .nl-poster--track[data-i='1'] { margin-top: 14svh; }
   .nl-poster--track[data-i='2'] { margin-bottom: 12svh; }
   .nl-tag--poster { font-size: 26vw; }
-  .nl-poster--break .nl-tag--poster { font-size: 19vw; }
+  .nl-poster--break .nl-tag--poster { font-size: 21vw; }
   .nl-poster--break .nl-birth .nl-tag--poster { font-size: 26vw; }
   .nl-end { width: 100vw; }
   .nl-flyer { width: 64vw; }

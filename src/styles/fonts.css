@@ -31,3 +31,4 @@
 @font-face { font-family: 'Paint'; font-weight: 100 900; src: url('/fonts/Paint-Regular.woff2') format('woff2'); font-display: block; }
 @font-face { font-family: 'Westgate'; src: url('/fonts/Westgate-Bold.woff2') format('woff2'); font-display: block; }
 @font-face { font-family: 'Caffeine'; src: url('/fonts/Caffeine-Regular.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Scrawler'; src: url('/fonts/Scrawler_3rd.otf') format('opentype'); font-display: block; } /* personal-use licence: kept out of git, see .gitignore */

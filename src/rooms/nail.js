@@ -33,7 +33,6 @@ export function createNail() {
   const spray = { last: null }
 
   const tag = (word, cls = '') => `<p class="nl-tag ${cls}"><span class="nl-tag__w">${word}</span></p>`
-  const sticker = (text, kind, style = '') => `<span class="nl-sticker nl-sticker--${kind}" style="${style}">${text}</span>`
   const poster = (p, cls = '') => `
     <div class="nl-poster__paper v-${p.v} ${cls}">
       ${picture(p.img, { sizes: '60vw', className: 'nl-poster__photo', loading: 'eager' })}
@@ -41,7 +40,7 @@ export function createNail() {
       <span class="nl-poster__info">${p.word || 'Nail'} · 4th EP · 17.04.2026</span>
     </div>
     ${tag(p.word, 'nl-tag--poster')}
-    ${p.feat ? sticker(p.feat, 'feat') : ''}`
+    ${p.feat ? `<span class="nl-sticker nl-sticker--feat"><b>feat.</b><i>${p.feat.replace(/^feat\.\s*/, '')}</i></span>` : ''}`
 
   function mount() {
     el.innerHTML = `
@@ -58,15 +57,13 @@ export function createNail() {
                   <header class="nl-open">
                     <h1 class="nl-open__title">${tag('Nail', 'nl-tag--title')}</h1>
                     <figure class="nl-poster nl-poster--hero">${poster({ img: 'Nail4', n: '', word: '', v: 'bleed' })}</figure>
-                    ${sticker(`${era.type} · 17 · 04 · 2026`, 'black', 'left:6%;top:14%;rotate:-3deg')}
-                    ${sticker('Yves', 'red', 'left:40%;top:78%;rotate:-8deg')}
                   </header>
 
                   ${POSTERS.map((p, i) => `<figure class="nl-poster nl-poster--track" data-i="${i}">${poster(p)}</figure>`).join('')}
 
                   <figure class="nl-poster nl-poster--track nl-poster--cream nl-poster--break" data-i="3">
                     <div class="nl-poster nl-birth">${poster(BIRTH)}</div>
-                    <div class="nl-drop">${poster(BREAK)}${sticker('17 · 04', 'black', 'left:30%;bottom:-2%;rotate:-6deg')}</div>
+                    <div class="nl-drop">${poster(BREAK)}</div>
                   </figure>
 
                   <footer class="nl-end">
@@ -80,7 +77,6 @@ export function createNail() {
                     </div>
                   </footer>
 
-                  ${sticker('4th EP', 'white', 'left:31%;top:84%;rotate:5deg')}
                 </div>
               </div>
               <p class="nl-hint label" aria-hidden="true">move to spray · scroll</p>
@@ -236,7 +232,7 @@ export function createNail() {
 
   /* ---------- the paste-ups ---------- */
   // the wall is covered edge to edge: columns of scraps stacked top to bottom, each overlapping the last,
-  // a mix of photo prints, type posters, repeated runs of the same flyer, stickers and torn paper
+  // a mix of photo prints, type posters, repeated runs of the same flyer and torn paper
   const WORDS = ['Nail', 'It', 'Halo', 'Break It', 'Birth', '4th EP', 'Out now', '17 · 04 · 26', 'Nail', 'Yves', 'Lolo Zouaï', 'Lexie Liu']
   const PHOTOS = ['Nail1', 'Nail2', 'Nail3', 'Nail4', 'Nail5', 'Nail6']
   function pasteUp() {
@@ -272,15 +268,12 @@ export function createNail() {
         } else if (k < 0.82) {
           // the same flyer pasted three times in a row
           const word = pick(['Nail', 'Halo', 'It', 'Birth'])
-          const one = `<span><b>${word}</b><i>17.04</i></span>`
+          const one = `<span><b>${word}</b></span>`
           html += `<div class="nl-scrap nl-scrap--run is-${pick(['red', 'cream'])}" style="${style}">${one}${one}${one}</div>`
-        } else if (k < 0.93) {
+        } else {
           // torn paper left behind from an older poster
           const j = () => (rnd() * 10).toFixed(0)
           html += `<div class="nl-scrap nl-scrap--torn" style="${style};clip-path:polygon(0 ${j()}%,22% 0,48% ${j()}%,71% 0,100% ${j()}%,${100 - j()}% 52%,100% ${100 - j()}%,64% 100%,38% ${100 - j()}%,0 100%,${j()}% 48%)"></div>`
-        } else {
-          // a sticker on bare wall
-          html += `<span class="nl-scrap nl-scrap--sticker is-${pick(['red', 'cream', 'black'])}" style="left:${(x + rnd() * cw * 0.5).toFixed(0)}px;top:${(y + rnd() * ch * 0.5).toFixed(0)}px;rotate:${(r * 3).toFixed(0)}deg">${pick(['Nail', '04', 'Birth', 'Halo'])}</span>`
         }
         y += k < 0.3 ? ch + 10 : ch - 8 - rnd() * 14
       }

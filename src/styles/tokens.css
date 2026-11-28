@@ -29,6 +29,13 @@
   --f-text: 'Finesse', Georgia, serif;
   --f-mono: 'Courier New', ui-monospace, Menlo, Consolas, monospace; /* labels, code, error text */
 
+  /* each era's own headline font (and second font); rooms swap --f-display to these */
+  --f-loop: 'Mini Mochi', 'Barber', 'Arial Black', sans-serif;      /* + Parasitype */
+  --f-idid: 'Patriot', 'Barber', 'Arial Black', sans-serif;         /* + Finesse italic */
+  --f-soft: 'Paint', 'Courier New', monospace;                      /* old-PC bitmap, titles only */
+  --f-nail: 'Westgate', 'Arial Narrow', sans-serif;                 /* + Caffeine */
+  --f-hand: 'Caffeine', 'Comic Sans MS', cursive;
+
   --t-xs: 0.8125rem;                        /* 13 */
   --t-s: 1.0625rem;                         /* 17 */
   --t-m: 1.375rem;                          /* 22 */

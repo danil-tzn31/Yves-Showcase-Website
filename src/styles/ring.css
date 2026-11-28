@@ -27,6 +27,13 @@
   font-size: min(24vw, 32vh); line-height: 0.82; text-align: center; color: var(--ink); opacity: 0.16;
 }
 
+/* outside Barber, the ghost name is the era's own font, drawn as an outline */
+#ring:not([data-active='ring']) .ring__ghost span { -webkit-text-stroke: max(1.5px, 0.006em) var(--ink); color: transparent; opacity: 0.22; }
+#ring[data-active='loop'] .ring__ghost span { font-family: var(--f-loop); }
+#ring[data-active='idid'] .ring__ghost span { font-family: var(--f-idid); }
+#ring[data-active='soft'] .ring__ghost span { font-family: var(--f-soft); -webkit-text-stroke: 0; color: var(--ink); opacity: 0.14; } /* pixel steps outlined turn to noise, so fill it */
+#ring[data-active='nail'] .ring__ghost span { font-family: var(--f-nail); font-size: min(34vw, 46vh); }
+
 .ring__wrap { position: relative; width: var(--d); height: var(--d); }
 .ring__line { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .ring__line circle {

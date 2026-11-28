@@ -1,3 +1,6 @@
+/* Soft Error's own type: Paint, an old-PC bitmap face */
+.soft { --f-display: var(--f-soft); }
+.soft .se-title { font-size: min(23vw, 46vh); } /* Paint runs wide: keep ERROR inside the screen */
 .soft { background: var(--soft-a); color: var(--soft-ink); touch-action: none; user-select: none; -webkit-user-select: none; }
 
 /* ---------- stage ---------- */

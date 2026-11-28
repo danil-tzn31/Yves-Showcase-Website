@@ -10,13 +10,10 @@ html, body { height: 100%; overflow: hidden; }
 /* ---------- boot ---------- */
 .boot {
   position: fixed; inset: 0; z-index: var(--z-boot);
-  display: grid; place-items: center;
-  background: var(--paper); color: var(--ink);
-  clip-path: circle(150% at 50% 50%);
+  display: grid; place-items: center; color: var(--ink);
 }
-.boot__logo { width: min(360px, 66vw); }
-.boot__load { position: absolute; left: 50%; bottom: 18%; transform: translateX(-50%); white-space: nowrap; }
-.boot__dots { animation: blink 1s steps(1) infinite; }
+.boot__paper { position: absolute; inset: 0; background: var(--paper); }
+.boot__logo { position: relative; width: min(360px, 66vw); }
 @keyframes blink { 50% { opacity: 0; } }
 
 /* ---------- wipe between rooms ---------- */

@@ -198,7 +198,9 @@ export function createRing() {
     // the big name behind the ring is set in that era's own font
     el.dataset.active = e.id
     centreGhost()
-    gsap.fromTo(ghost, { yPercent: 12, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.5, ease: 'power3.out' })
+    // fade the wrapper, not the name itself, so each era keeps its own opacity from the CSS
+    gsap.fromTo(ghost, { yPercent: 12 }, { yPercent: 0, duration: 0.5, ease: 'power3.out' })
+    gsap.fromTo(ghost.parentElement, { opacity: 0 }, { opacity: 1, duration: 0.5, ease: 'power3.out' })
   }
 
   // the goldfish trails the pointer, or wanders when there is none

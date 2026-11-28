@@ -1,5 +1,6 @@
 import { gsap, reducedMotion } from './lib/smooth.js'
 import { ERAS, byId } from './data/eras.js'
+import { playTransition } from './ui/transitions.js'
 
 /*
  * Rooms are full-screen sections. Only one is visible at a time.
@@ -56,6 +57,7 @@ export function start(container) {
 }
 
 function show(id) {
+  const from = current
   const prev = current && rooms.get(current)
   if (prev) {
     prev.leave?.()
@@ -78,7 +80,7 @@ function show(id) {
   if (location.hash.slice(1) !== slugOf(id)) {
     history.replaceState(null, '', `#${slugOf(id)}`)
   }
-  room.enter?.()
+  room.enter?.({ from })
   dispatchEvent(new CustomEvent('room:change', { detail: { id } }))
 }
 
@@ -96,6 +98,14 @@ export function go(id, { x = innerWidth / 2, y = innerHeight / 2 } = {}) {
       .to(wipe, { opacity: 1, duration: 0.2 })
       .add(() => show(id))
       .to(wipe, { opacity: 0, duration: 0.2 })
+    return
+  }
+
+  // each era has its own way in and out: going into a room uses that room's, coming back uses the one you leave
+  const theme = id === 'ring' ? current : id
+  const tl = playTransition(theme, () => show(id), { x, y, id, into: id !== 'ring' })
+  if (tl) {
+    tl.add(() => (busy = false))
     return
   }
 

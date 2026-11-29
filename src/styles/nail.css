@@ -138,21 +138,30 @@
 
 /* ---------- the end of the wall ---------- */
 .nl-end { position: relative; z-index: 3; flex: none; width: 60vw; height: 100%; display: grid; place-items: center; }
-/* the way out is a flyer on the wall, with tear-off tabs along the bottom */
+/* the way out is a flyer on the wall: centred like a printed sheet, with two tear-off tabs cut along the bottom */
 .nl-flyer {
-  position: relative; width: min(26vw, 38svh); padding: 7% 7% 0; background: #ece8dd; color: #0b0b0b; rotate: -1.5deg;
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.5);
+  --w: min(26vw, 38svh); --pad: calc(var(--w) * 0.08);
+  position: relative; width: var(--w); padding: var(--pad) var(--pad) 0; background: #ece8dd; color: #0b0b0b; rotate: -1.5deg;
+  text-align: center; container-type: inline-size; box-shadow: 0 1px 2px rgb(0 0 0 / 0.5);
 }
-.nl-flyer__head { margin: 0; font: 400 min(3.6vw, 6svh)/0.95 var(--f-nail); text-transform: uppercase; color: var(--nail-a); }
-.nl-flyer__sub { margin: 10px 0 18px; font: 700 14px/1.2 var(--f-mono); letter-spacing: 0.06em; text-transform: uppercase; }
-.nl-flyer__tabs { display: grid; grid-template-columns: 1fr 1fr; margin: 0 -7.7%; border-top: 2px dashed #0b0b0b; }
+/* two lines, each sized to run the full width of the sheet */
+.nl-flyer__head { margin: 0; font-family: var(--f-nail); font-weight: 400; line-height: 0.85; text-transform: uppercase; color: var(--nail-a); }
+.nl-flyer__head span { display: block; white-space: nowrap; }
+.nl-flyer__head span:first-child { font-size: 24.5cqw; }
+.nl-flyer__head span:last-child { font-size: 57cqw; line-height: 0.8; }
+/* the small print is hand-lettered in marker, like the rest of the sheet */
+.nl-flyer__sub { margin: 10px 0 calc(var(--pad) * 0.8); font: 400 max(15px, 7cqw)/1.1 var(--f-hand); white-space: nowrap; text-transform: uppercase; -webkit-text-stroke: 0.6px currentColor; }
+/* a perforated line across, then two equal tabs with a perforated cut between them */
+.nl-flyer__tabs {
+  display: grid; grid-template-columns: 1fr 1fr; margin: 0 calc(var(--pad) * -1);
+  border-top: 2px dashed #0b0b0b;
+}
 .nl-flyer__tab {
-  display: block; padding: 14px 10px; font: 700 14px/1.25 var(--f-mono); letter-spacing: 0.04em; text-transform: uppercase;
-  color: #0b0b0b; text-decoration: none; background: #ece8dd; transition: background 0.2s, color 0.2s;
+  display: grid; place-items: center; min-height: 64px; padding: 12px 8px; background: #ece8dd;
+  font: 400 max(14px, 5.6cqw)/1.1 var(--f-hand); text-transform: uppercase; -webkit-text-stroke: 0.6px currentColor; white-space: nowrap; text-align: center;
+  color: #0b0b0b; text-decoration: none; transition: background 0.2s, color 0.2s;
 }
 .nl-flyer__tab + .nl-flyer__tab { border-left: 2px dashed #0b0b0b; }
-/* one tab already taken, the way they always are */
-.nl-flyer__tab:last-child { rotate: 4deg; translate: 2px 6px; box-shadow: 0 2px 3px rgb(0 0 0 / 0.16); }
 .nl-flyer__tab:hover, .nl-flyer__tab:focus-visible { background: var(--nail-a); color: #fff; }
 
 @media (max-width: 700px) {
@@ -169,8 +178,7 @@
   .nl-poster--break .nl-tag--poster { font-size: 21vw; }
   .nl-poster--break .nl-birth .nl-tag--poster { font-size: 26vw; }
   .nl-end { width: 100vw; }
-  .nl-flyer { width: 64vw; }
-  .nl-flyer__head { font-size: 7.5vw; }
+  .nl-flyer { --w: 76vw; }
   .nl-sticker { font-size: 14px; padding: 8px 10px; }
   .nl-sticker--feat { padding: 0; }
   .nl-sticker--feat i { font-size: 24px; }

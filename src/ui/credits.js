@@ -5,6 +5,7 @@ const FONTS = [
   { name: 'Patriot', family: "'Patriot'", by: 'Hoang Le', from: 'Behalf Studio · Republish', url: 'https://republi.sh' },
   { name: 'Mini Mochi', family: "'Mini Mochi'", by: 'Gabriel Drozdov', from: 'Too Much Type · OFL', url: 'https://toomuchtype.com' },
   { name: 'Paint', family: "'Paint'", by: 'Gabriel Drozdov', from: 'Too Much Type · OFL', url: 'https://toomuchtype.com' },
+  { name: 'Caffeine', family: "'Caffeine'", by: 'Gabriel Drozdov', from: 'Too Much Type · OFL', url: 'https://toomuchtype.com' },
   { name: 'Parasitype', family: "'Parasitype'", by: 'Hannah Loose, Muskan Jaffer, Justyna Zukovska & Nelle Picard', from: 'ESA le 75 · OFL', url: 'http://typotheque.le75.be' },
   { name: 'Don Graffiti', family: "'Don Graffiti'", by: 'Don Marciano', from: 'hellodonmarciano.com', url: 'https://hellodonmarciano.com' }
 ]

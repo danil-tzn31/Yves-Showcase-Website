@@ -68,11 +68,11 @@ export function createNail() {
 
                   <footer class="nl-end">
                     <div class="nl-flyer">
-                      <p class="nl-flyer__head">That's every room</p>
+                      <p class="nl-flyer__head"><span>That's every</span> <span>room</span></p>
                       <p class="nl-flyer__sub">for now · more soon</p>
                       <nav class="nl-flyer__tabs" aria-label="Where next">
-                        <a class="nl-flyer__tab" href="#ring" data-go="ring" data-cursor="enter">Back to the ring ↺</a>
-                        <a class="nl-flyer__tab" href="#loop" data-go="loop">Start again · Loop →</a>
+                        <a class="nl-flyer__tab" href="#ring" data-go="ring" data-cursor="enter">← Back to ring</a>
+                        <a class="nl-flyer__tab" href="#loop" data-go="loop" data-cursor="enter">Loop again →</a>
                       </nav>
                     </div>
                   </footer>

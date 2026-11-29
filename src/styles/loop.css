@@ -36,7 +36,7 @@
   font-family: var(--f-dot); text-transform: uppercase; line-height: 1;
   font-size: clamp(40px, 9vw, 140px); color: var(--loop-bg);
 }
-.lp-band--b { font-family: var(--f-outline); color: var(--loop-ink); }
+.lp-band--b { font-family: var(--f-outline); color: #fff; }
 
 /* ---------- 3. track columns ---------- */
 .lp-cols { display: flex; height: 100svh; background: var(--loop-ink); }

@@ -15,6 +15,8 @@
 .lp-gate { height: 360svh; position: relative; }
 .lp-gate__stage { position: sticky; top: 0; height: 100svh; overflow: hidden; }
 .lp-gate__photo { position: absolute; inset: 0; background: center / cover no-repeat var(--loop-cream); will-change: transform; }
+/* on tall screens keep her face in frame instead of the middle of the bench */
+@media (max-aspect-ratio: 1/1) { .lp-gate__photo { background-position: 82% 50%; transform-origin: 82% 50%; } }
 .lp-gate__wall { position: absolute; inset: 0; width: 100%; height: 100%; will-change: transform; }
 .lp-gate__fill { fill: var(--loop-bg); }
 .lp-gate__word { font-family: var(--f-display); letter-spacing: -0.01em; }

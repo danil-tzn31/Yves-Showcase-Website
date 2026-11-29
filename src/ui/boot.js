@@ -18,13 +18,18 @@ export function boot() {
   const ring = document.getElementById('ring')
   const onRing = ring && !ring.hidden
   const target = onRing && ring.querySelector('.ring__logo')
+  let last = ''
   const place = () => {
     if (!target) return
     const r = target.getBoundingClientRect()
+    const key = `${r.left}|${r.top}|${r.width}|${r.height}`
+    if (key === last) return
+    last = key
     Object.assign(logo.style, { position: 'absolute', left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` })
   }
+  // the ring's layout can still settle after boot starts (fonts, the year label filling in), so keep re-pinning every frame
   place()
-  addEventListener('resize', place)
+  gsap.ticker.add(place)
 
   // everything around the logo waits behind the paper, then grows in
   const parts = onRing ? {
@@ -47,7 +52,7 @@ export function boot() {
       gsap.set(pieces, { clearProps: 'transform,opacity' })
       const out = gsap.timeline({
         onComplete: () => {
-          removeEventListener('resize', place)
+          gsap.ticker.remove(place)
           gsap.set(all, { clearProps: 'opacity,transform' })
           el.remove()
           resolve()

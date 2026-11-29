@@ -84,6 +84,8 @@
 /* cursor: a bubble */
 body[data-era='loop'] .cursor { border-style: solid; background: radial-gradient(circle at 30% 30%, rgb(255 255 255 / 0.9) 0 12%, transparent 14%); }
 .cursor[data-state='open'] { width: 64px; height: 64px; margin: -32px 0 0 -32px; }
+/* over links the bubble's shine would read as a second cursor inside the ring */
+body[data-era='loop'] .cursor:is([data-state='hover'], [data-state='enter']) { background: none; }
 
 @media (max-width: 700px) {
   .lp-row__img { height: 34svh; }

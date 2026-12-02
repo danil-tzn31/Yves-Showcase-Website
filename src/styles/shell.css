@@ -5,7 +5,6 @@ html, body { height: 100%; overflow: hidden; }
 
 /* ---------- logo ---------- */
 .logo { display: block; width: 100%; height: auto; overflow: visible; }
-.logo__piece { transform-box: fill-box; }
 
 /* ---------- boot ---------- */
 .boot {

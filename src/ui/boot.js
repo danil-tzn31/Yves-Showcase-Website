@@ -2,7 +2,7 @@ import { gsap, reducedMotion } from '../lib/smooth.js'
 import { logoSVG } from './logo.js'
 
 /**
- * Boot screen: the four logo pieces fly in and lock together right where the ring's own logo sits.
+ * Boot screen: the four logo pieces pop up one by one right where the ring's own logo sits.
  * Then the paper behind it fades away and the ring grows in around the logo, which never moves:
  * the boot logo simply becomes the homepage logo. Click or press any key to skip ahead.
  * Resolves when the boot screen is gone.
@@ -72,17 +72,15 @@ export function boot() {
         .fromTo(parts.small, { opacity: 0 }, { opacity: 1, duration: 0.5 }, 0.8)
     }
 
-    // the pieces fly in from all sides and lock into the logo
+    // the pieces pop up one by one, left to right, in place
     const intro = gsap.timeline({ paused: true, onComplete: finish })
     if (!reducedMotion) {
       intro.from(pieces, {
-        x: () => gsap.utils.random(-260, 260),
-        y: () => gsap.utils.random(-180, 180),
-        rotation: () => gsap.utils.random(-90, 90),
+        scale: 0,
         opacity: 0,
-        duration: 0.9,
-        ease: 'expo.out',
-        stagger: 0.09,
+        duration: 0.45,
+        ease: 'back.out(2.2)',
+        stagger: 0.14,
         transformOrigin: '50% 50%'
       })
         // a soft click as they lock

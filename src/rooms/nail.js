@@ -253,19 +253,19 @@ export function createNail() {
         const r = (rnd() - 0.5) * 6
         const style = `left:${(x + (rnd() - 0.5) * 14).toFixed(0)}px;top:${y.toFixed(0)}px;width:${(cw + 10).toFixed(0)}px;height:${ch.toFixed(0)}px;rotate:${r.toFixed(1)}deg`
         const k = rnd()
-        if (k < 0.3) {
-          // bare wall between paste-ups
-        } else if (k < 0.5) {
+        if (k < 0.1) {
+          // a little bare wall between paste-ups
+        } else if (k < 0.36) {
           // a photo print: plain, faded to grey, or printed in red
           const tone = pick(['', 'is-bw', 'is-red', 'is-bw'])
           html += `<div class="nl-scrap nl-scrap--photo ${tone}" style="${style}"><img src="${imageUrl(pick(PHOTOS), 640)}" alt="" loading="lazy" decoding="async" style="object-position:${(rnd() * 100).toFixed(0)}% ${(rnd() * 60).toFixed(0)}%"></div>`
-        } else if (k < 0.72) {
+        } else if (k < 0.66) {
           // a type poster
           const word = pick(WORDS)
           const font = pick(['barber', 'mono', 'tag', 'barber'])
           const size = Math.min(ch * 0.55, (cw * 0.86) / (word.length * (font === 'mono' ? 0.66 : font === 'tag' ? 0.5 : 0.8)))
           html += `<div class="nl-scrap nl-scrap--type is-${pick(['cream', 'red', 'black', 'olive', 'cream'])} f-${font}" style="${style};font-size:${Math.max(14, size).toFixed(0)}px"><span>${word}</span></div>`
-        } else if (k < 0.82) {
+        } else if (k < 0.8) {
           // the same flyer pasted three times in a row
           const word = pick(['Nail', 'Halo', 'It', 'Birth'])
           const one = `<span><b>${word}</b></span>`
@@ -275,10 +275,10 @@ export function createNail() {
           const j = () => (rnd() * 10).toFixed(0)
           html += `<div class="nl-scrap nl-scrap--torn" style="${style};clip-path:polygon(0 ${j()}%,22% 0,48% ${j()}%,71% 0,100% ${j()}%,${100 - j()}% 52%,100% ${100 - j()}%,64% 100%,38% ${100 - j()}%,0 100%,${j()}% 48%)"></div>`
         }
-        y += k < 0.3 ? ch + 10 : ch - 8 - rnd() * 14
+        y += k < 0.1 ? ch * 0.6 : ch - 8 - rnd() * 14
       }
-      // now and then a whole stretch of wall is left bare
-      x += rnd() < 0.18 ? cw + 60 + rnd() * 120 : cw - 6
+      // columns overlap, the way paste-ups pile over each other
+      x += cw - 6 - rnd() * 20
     }
     box.style.width = `${W}px`
     box.innerHTML = html
@@ -289,7 +289,8 @@ export function createNail() {
     tl.fromTo(words, { clipPath: 'inset(-30% 100% -40% -20%)' }, { clipPath: 'inset(-30% -20% -40% -20%)', duration: dur, ease: 'power1.inOut' }, at)
 
   /* ---------- words sprayed all over the wall ---------- */
-  const TAGS = ['Nail', 'It', 'Halo', 'Break It', 'Birth', 'Lolo', 'Lexie', 'Yves', '4th', '17.04', 'Nail', 'Halo']
+  // lines from her lyrics, mixed with a few names; '/' breaks a line across the wall
+  const TAGS = ['Come take / my vibe', 'Nail', 'Ce soir je danse / en mode solo', 'Lose your mind', 'Halo', 'Dizzily / spreading', 'This moment', 'Yves', 'Come take my vibe', 'En mode / solo', 'Birth', 'Lose your / mind', 'Ce soir / je danse', 'Dizzily spreading, / this moment']
   function wallTags() {
     const box = track.querySelector('.nl-walltags')
     const W = wallWidth()
@@ -297,13 +298,17 @@ export function createNail() {
     let seed = 17
     const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647
     let html = ''
-    const step = innerWidth < 700 ? 150 : 210
-    for (let x = 40, i = 0; x < W - 80; x += step * (0.7 + rnd() * 0.6), i++) {
-      const word = TAGS[i % TAGS.length]
-      const size = H * (0.09 + rnd() * 0.1)
-      const tone = ['red', 'white', 'white', 'cream'][Math.floor(rnd() * 4)]
-      // alternate high and low so the wall fills top to bottom
-      const y = i % 2 ? H * (0.62 + rnd() * 0.2) : H * (0.06 + rnd() * 0.2)
+    // tags piled on every stretch of wall, in three bands so it fills top to bottom
+    const step = innerWidth < 700 ? 90 : 125
+    for (let x = 0, i = 0; x < W - 60; x += step * (0.7 + rnd() * 0.6), i++) {
+      const lines = TAGS[i % TAGS.length].split(' / ')
+      const longest = Math.max(...lines.map(l => l.length))
+      // short words go up big, long lines smaller so a phrase stays one readable throw
+      const size = H * (0.11 + rnd() * 0.13) * Math.min(1, 6 / longest) ** 0.6
+      const word = lines.join('<br>')
+      const tone = ['red', 'white', 'white', 'cream', 'red'][Math.floor(rnd() * 5)]
+      const band = i % 3
+      const y = H * (band === 0 ? 0.02 + rnd() * 0.22 : band === 1 ? 0.36 + rnd() * 0.2 : 0.66 + rnd() * 0.2)
       html += `<p class="nl-tag nl-walltag is-${tone}" style="left:${x.toFixed(0)}px;top:${y.toFixed(0)}px;font-size:${size.toFixed(0)}px;rotate:${((rnd() - 0.5) * 22).toFixed(0)}deg"><span class="nl-tag__w">${word}</span></p>`
     }
     box.style.width = `${W}px`
@@ -352,8 +357,6 @@ export function createNail() {
 
       tl.to({}, { duration: 0.3 })
 
-      // on arrival the NAIL tag sprays itself on
-      sprayOn(gsap.timeline({ delay: 0.4 }), q('.nl-tag--title .nl-tag__w'), 0, 0.9)
     }, el)
   }
 

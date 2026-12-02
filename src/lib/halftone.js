@@ -20,7 +20,7 @@ function load(src) {
  * Paint a halftone version of an image into a canvas, cover-fitted to the canvas's CSS box.
  * Dark areas become large ink dots on paper, like the I Did booklet.
  */
-export async function paintHalftone(canvas, src, { cell = 9, ink = '#e1251b', paper = '#fafaf7', gamma = 0.85 } = {}) {
+export async function paintHalftone(canvas, src, { cell = 9, ink = '#e1251b', paper = '#fafaf7', lo = 0.1, hi = 0.7 } = {}) {
   const img = await load(src)
   const { width: cw, height: ch } = canvas.getBoundingClientRect()
   if (!cw || !ch) return
@@ -46,13 +46,22 @@ export async function paintHalftone(canvas, src, { cell = 9, ink = '#e1251b', pa
   ctx.fillStyle = paper
   ctx.fillRect(0, 0, cw, ch)
   ctx.fillStyle = ink
-  const maxR = cell * 0.72
+  // printed like the I Did booklet: hair and clothes go dense, skin stays mostly paper with a few fine dots.
+  // darkness below lo prints nothing, above hi the dots run together into solid ink
+  const maxR = cell * 0.74
+  const tone = t => {
+    const k = Math.min(1, Math.max(0, (t - lo) / (hi - lo)))
+    return k * k * (3 - 2 * k)
+  }
   ctx.beginPath()
   for (let y = 0; y < rows; y++) {
     for (let x = 0; x < cols; x++) {
       const i = (y * cols + x) * 4
+      // darkness mixes luminance with the brightest channel, so black hair and clothes print dense
+      // while saturated colour (a blue sky, a red top) lands in the middle instead of going solid
       const lum = (data[i] * 0.299 + data[i + 1] * 0.587 + data[i + 2] * 0.114) / 255
-      const r = Math.pow(1 - lum, gamma) * maxR
+      const val = Math.max(data[i], data[i + 1], data[i + 2]) / 255
+      const r = tone(1 - (lum + val) / 2) * maxR
       if (r < 0.4) continue
       const cx = x * cell + cell / 2
       const cy = y * cell + cell / 2

@@ -7,7 +7,9 @@ import '../styles/idid.css'
 
 const era = byId.idid
 
-const INK = { red: '#e1251b', black: '#0b0b0b', cobalt: '#2c4fa3' }
+const INK = { red: '#e1251b', black: '#0b0b0b' }
+// lighter halftone curves for photos that print too heavy at the default
+const TONES = { light: { lo: 0.17, hi: 0.86 }, soft: { lo: 0.22, hi: 0.95 } }
 const FLOWERS = ['flower1', 'flower2', 'flower3']
 
 // real flower cutouts, halftoned in code (see halftoneSprite); src is filled in on mount
@@ -15,8 +17,8 @@ const FLOWER = (n = 0, ink = 'red') =>
   `<img class="id-flower" data-flower="${FLOWERS[n % FLOWERS.length]}" data-ink="${ink}" alt="" aria-hidden="true">`
 
 // a photo with a halftone layer on top; the pointer wipes the dots away to show the colour photo
-const reveal = (name, cls = '') => `
-  <div class="id-ht ${cls}" data-src="${imageUrl(name, 1280)}" data-cursor="reveal">
+const reveal = (name, cls = '', ink = '', tone = '') => `
+  <div class="id-ht ${cls}" data-src="${imageUrl(name, 1280)}"${ink ? ` data-ink="${ink}"` : ''}${tone ? ` data-tone="${tone}"` : ''} data-cursor="reveal">
     ${picture(name, { sizes: '(max-width: 700px) 90vw, 50vw', className: 'id-ht__photo' })}
     <canvas class="id-ht__dots" aria-hidden="true"></canvas>
   </div>`
@@ -68,7 +70,7 @@ export function createIdid() {
             <section class="id-p id-spread">${picture('Idid3', { sizes: '150vh', className: 'id-spread__img' })}</section>
 
             <section class="id-p id-dim">
-              ${reveal('Idid6', 'id-dim__photo')}
+              ${reveal('Idid7', 'id-dim__photo', 'black', 'soft')}
               <div class="id-dim__side">
                 <p class="id-dim__word">Dim</p>
                 <p class="id-dim__note label">#1 · TikTok US Viral 50 · 2025</p>
@@ -76,8 +78,9 @@ export function createIdid() {
             </section>
 
             <section class="id-p id-bloom" aria-label="I Did: Bloom deluxe">
+              ${reveal('Idid6', 'id-bloom__photo', '', 'light')}
               <div class="id-bloom__main">
-                <div class="id-bloom__field" aria-hidden="true">${Array.from({ length: 14 }, (_, i) => FLOWER(i, ['red', 'cobalt', 'red', 'black'][i % 4])).join('')}</div>
+                <div class="id-bloom__field" aria-hidden="true">${Array.from({ length: 14 }, (_, i) => FLOWER(i, ['red', 'black', 'red', 'red'][i % 4])).join('')}</div>
                 <p class="id-bloom__word">Bloom</p>
                 <ol class="id-bloom__tracks">
                   ${era.deluxe.tracks.map((t, i) => `<li><span class="label">0${i + 6}</span> ${t}</li>`).join('')}
@@ -119,7 +122,7 @@ export function createIdid() {
   }
 
   function paintAll() {
-    el.querySelectorAll('.id-ht').forEach(h => paintHalftone(h.querySelector('canvas'), h.dataset.src, { cell: innerWidth < 700 ? 7 : 9 }))
+    el.querySelectorAll('.id-ht').forEach(h => paintHalftone(h.querySelector('canvas'), h.dataset.src, { cell: innerWidth < 700 ? 6 : 7, ...(h.dataset.ink && { ink: INK[h.dataset.ink] }), ...TONES[h.dataset.tone] }))
     painted = true
   }
 

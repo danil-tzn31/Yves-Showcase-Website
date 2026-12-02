@@ -50,7 +50,7 @@
 .id-pair__word {
   position: absolute; left: 30%; top: 50%; translate: 0 -50%; z-index: 4; pointer-events: none;
   font-family: var(--f-outline); text-transform: uppercase; white-space: nowrap; line-height: 0.8;
-  font-size: min(30vw, 44svh); color: var(--idid-b); /* the Dim cobalt; the old white difference blend turned it teal over the red */
+  font-size: min(30vw, 44svh); color: var(--idid-b); /* the Dim black, solid over the red */
 }
 
 /* ---------- 4. tracklist ---------- */
@@ -72,7 +72,7 @@
 
 /* ---------- 6. dim ---------- */
 .id-dim { display: flex; background: var(--idid-b); color: #fff; }
-.id-dim__photo { --ar: 0.7108; }
+.id-dim__photo { --ar: 0.7157; }
 .id-dim__side { position: relative; width: max(40vw, 320px); display: grid; align-content: space-between; padding: var(--s-9) var(--s-6) var(--s-8); }
 .id-dim__word {
   font-family: var(--f-display); text-transform: uppercase; line-height: 0.8;
@@ -82,6 +82,7 @@
 
 /* ---------- 7. bloom ---------- */
 .id-bloom { display: flex; background: var(--idid-bg); }
+.id-bloom__photo { --ar: 0.713; flex: none; }
 .id-bloom__main { position: relative; width: 100vw; display: grid; place-items: center; overflow: hidden; }
 .id-bloom__field { position: absolute; inset: 0; }
 .id-bloom__field .id-flower:nth-child(1)  { --fs: 22vh; left: 2%;  top: 4%; }

@@ -110,13 +110,13 @@
   },
   "Idid6": {
     "era": "idid",
-    "ratio": 0.7108,
+    "ratio": 0.7157,
     "widths": [
       640,
       1280,
       2048
     ],
-    "color": "#48405a"
+    "color": "#beb2b1"
   },
   "Idid8": {
     "era": "idid",
@@ -287,5 +287,15 @@
       1366
     ],
     "color": "#a8bfcb"
+  },
+  "Idid7": {
+    "era": "idid",
+    "ratio": 0.713,
+    "widths": [
+      640,
+      1280,
+      2048
+    ],
+    "color": "#741512"
   }
 }

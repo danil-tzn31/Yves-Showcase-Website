@@ -84,9 +84,6 @@ export function boot() {
         transformOrigin: '50% 50%',
         delay: 0.3
       })
-        // a soft click as they lock
-        .to(logo, { scale: 1.04, duration: 0.12, ease: 'power2.out' }, '-=0.25')
-        .to(logo, { scale: 1, duration: 0.3, ease: 'power2.inOut' })
         .to({}, { duration: 0.6 }) // a beat to take in the logo before the ring grows in
     } else {
       intro.to({}, { duration: 0.15 })

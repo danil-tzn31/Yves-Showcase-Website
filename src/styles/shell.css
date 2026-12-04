@@ -60,6 +60,10 @@ body[data-era='ring'] .hud__mini { visibility: hidden; }
 
 /* ---------- cursor ---------- */
 .has-cursor, .has-cursor a, .has-cursor button { cursor: none; }
+/* the credits sheet opens in the browser's top layer, above the custom cursor, so it uses the normal pointer */
+.has-cursor dialog.credits, .has-cursor dialog.credits * { cursor: auto; }
+.has-cursor dialog.credits a, .has-cursor dialog.credits button { cursor: pointer; }
+body:has(dialog.credits[open]) .cursor { visibility: hidden; }
 .cursor {
   position: fixed; left: 0; top: 0; z-index: var(--z-cursor); pointer-events: none;
   width: 36px; height: 36px; margin: -18px 0 0 -18px; border-radius: 50%;

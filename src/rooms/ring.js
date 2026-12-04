@@ -11,8 +11,8 @@ const STEP = 360 / ERAS.length
 const FOCUS = { loop: '50% 35%', idid: '50% 10%', soft: '55% 33%', nail: '50% 30%' }
 
 /*
- * The hub. One portal per era sits on a dotted ring. Scroll, drag or use the arrow keys to turn it;
- * the portal at the top is the active one and tints the page. Click a portal to enter that room.
+ * The hub. One portal per era sits on a dotted ring that turns slowly on its own (scroll, drag or the arrow keys turn it too);
+ * the portal passing the top is the active one and sets the backdrop. Click any portal to enter that room.
  */
 export function createRing() {
   const el = document.createElement('section')
@@ -23,11 +23,12 @@ export function createRing() {
   let target = 0
   let active = -1
   let portals = []
-  let snapTimer
   let drag = null
   let dragged = false
   const fish = { x: innerWidth * 0.3, y: innerHeight * 0.7, vx: 0, vy: 0, t: 0 }
   let fishEl, ghost, yearEl, wrap
+  let held = false // the pointer is resting on a photo, so the slow turn pauses
+  let spin = 0 // extra degrees per frame from a swipe, fading out
 
   function mount() {
     el.innerHTML = `
@@ -54,7 +55,7 @@ export function createRing() {
           ).join('')}
         </ul>
       </div>
-      <p class="ring__hint label">scroll · drag · enter</p>
+      <p class="ring__hint label">${matchMedia('(hover: none)').matches ? 'tap a photo to enter' : 'click a photo to enter'}</p>
       <img class="ring__fish" src="${import.meta.env.BASE_URL}img/goldfish.webp" alt="" aria-hidden="true">
     `
     wrap = el.querySelector('.ring__wrap')
@@ -68,31 +69,46 @@ export function createRing() {
       link.addEventListener('click', e => {
         e.preventDefault()
         if (dragged) return
-        if (i !== active) {
-          target = nearest(-i * STEP)
-          return
-        }
+        // every photo is a door: click it and you're in
         const r = link.getBoundingClientRect()
         go(ERAS[i].id, { x: r.left + r.width / 2, y: r.top + r.height / 2 })
       })
-      link.addEventListener('focus', () => (target = nearest(-i * STEP)))
+      // the ring holds still while you aim at a photo, so it's easy to hit
+      link.addEventListener('pointerenter', e => e.pointerType === 'mouse' && (held = true))
+      link.addEventListener('pointerleave', () => (held = false))
+      link.addEventListener('focus', () => (held = true))
+      link.addEventListener('blur', () => (held = false))
     })
 
     el.addEventListener('wheel', onWheel, { passive: false })
+    // drag or swipe in any direction: right or down turns it clockwise, left or up turns it back
+    const along = e => e.clientX + e.clientY
     el.addEventListener('pointerdown', e => {
-      drag = { x: e.clientX, y: e.clientY, start: target }
+      drag = { p: along(e), start: target, trail: [{ p: along(e), t: performance.now() }] }
       dragged = false
+      spin = 0
     })
     addEventListener('pointermove', e => {
       if (!drag) return
-      const dx = e.clientX - drag.x
-      if (Math.abs(dx) > 6) dragged = true
-      target = drag.start + dx * 0.3
+      const d = along(e) - drag.p
+      if (Math.abs(d) > 6) dragged = true
+      target = drag.start + d * 0.3
+      // keep the last tenth of a second of the gesture, to read the finger's speed on release
+      const now = performance.now()
+      drag.trail.push({ p: along(e), t: now })
+      while (drag.trail.length > 2 && now - drag.trail[0].t > 100) drag.trail.shift()
     })
     addEventListener('pointerup', () => {
       if (!drag) return
+      // a swipe flings the ring: the faster the swipe, the faster it spins, then it eases back to the gentle turn
+      const tr = drag.trail
+      const first = tr[0], last = tr[tr.length - 1]
+      const dt = last.t - first.t
+      if (dragged && dt > 0 && performance.now() - last.t < 100) {
+        const v = ((last.p - first.p) * 0.3) / dt // degrees per ms
+        spin = Math.max(-40, Math.min(40, v * 16.7)) // degrees per frame
+      }
       drag = null
-      snap(0)
       setTimeout(() => (dragged = false))
     })
     addEventListener('keydown', onKey)
@@ -103,18 +119,10 @@ export function createRing() {
     size()
   }
 
-  // shortest equivalent angle to a, relative to the current target
-  const nearest = a => a + Math.round((target - a) / 360) * 360
-
-  function snap(delay = 140) {
-    clearTimeout(snapTimer)
-    snapTimer = setTimeout(() => (target = Math.round(target / STEP) * STEP), delay)
-  }
 
   function onWheel(e) {
     e.preventDefault()
-    target -= (e.deltaY + e.deltaX) * 0.15
-    snap()
+    target += (e.deltaY + e.deltaX) * 0.15
   }
 
   function onKey(e) {
@@ -125,9 +133,9 @@ export function createRing() {
   }
 
   function size() {
-    const d = Math.min(innerWidth * 0.8, innerHeight * 0.64)
+    const d = Math.min(innerWidth * 0.7, innerHeight * 0.56) // leaves room for the photos and their names to pass the edges and the hint
     el.style.setProperty('--d', `${d}px`)
-    el.style.setProperty('--p', `${Math.max(76, Math.min(d * 0.27, 160))}px`)
+    el.style.setProperty('--p', `${Math.max(84, Math.min(d * 0.3, 170))}px`)
     centreGhost()
   }
 
@@ -158,7 +166,16 @@ export function createRing() {
     ghost.style.top = `${(blockMid - inkMid).toFixed(1)}px`
   }
 
+  // the ring turns on its own, one full lap a minute; the release passing the top lights up the page
+  const SPEED = 6 // degrees per second
   function frame() {
+    // clockwise: on screen, a growing angle runs clockwise
+    if (!reducedMotion && !drag && !held) target += (SPEED * gsap.ticker.deltaRatio()) / 60
+    if (spin && !drag) {
+      target += spin * gsap.ticker.deltaRatio()
+      spin *= 0.96
+      if (Math.abs(spin) < 0.02) spin = 0
+    }
     rot += (target - rot) * (reducedMotion ? 1 : 0.1)
     const r = wrap.offsetWidth / 2
     let best = 0
@@ -167,9 +184,7 @@ export function createRing() {
     portals.forEach((p, i) => {
       const deg = -90 + i * STEP + rot
       const a = (deg * Math.PI) / 180
-      const depth = (1 - Math.sin(a)) / 2 // 1 at top, 0 at bottom
-      p.style.transform = `translate(${Math.cos(a) * r}px, ${Math.sin(a) * r}px) scale(${0.78 + depth * 0.42})`
-      p.style.zIndex = Math.round(depth * 10)
+      p.style.transform = `translate(${Math.cos(a) * r}px, ${Math.sin(a) * r}px)`
       // angular distance from the top of the ring (deg = -90)
       const d = Math.abs((((deg + 90) % 360) + 540) % 360 - 180)
       if (d < bestD) {
@@ -221,10 +236,8 @@ export function createRing() {
     id: 'ring',
     el,
     mount,
-    enter({ from } = {}) {
-      // coming back from a room: that room's portal is already at the top
-      const i = ERAS.findIndex(e => e.id === from)
-      if (i >= 0) rot = target = nearest(-i * STEP)
+    enter() {
+      // the ring picks up where it left off; a photo you clicked is never pulled to the top
       gsap.ticker.add(frame)
       if (!reducedMotion) {
         gsap.from(portals.map(p => p.querySelector('.portal__link')), { scale: 0, opacity: 0, duration: 0.8, ease: 'back.out(1.6)', stagger: 0.06, delay: 0.2, clearProps: 'opacity' })

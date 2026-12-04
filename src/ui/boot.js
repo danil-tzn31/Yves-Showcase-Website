@@ -37,7 +37,7 @@ export function boot() {
     ghost: ring.querySelectorAll('.ring__ghost'),
     line: ring.querySelectorAll('.ring__line'),
     portals: ring.querySelectorAll('.portal__link'),
-    small: ring.querySelectorAll('.ring__year, .ring__hint')
+    small: ring.querySelectorAll('.ring__year, .ring__hint, .portal__name')
   } : null
   const all = parts ? Object.values(parts).flatMap(n => [...n]) : []
   gsap.set(all, { opacity: 0 })
@@ -78,15 +78,16 @@ export function boot() {
       intro.from(pieces, {
         scale: 0,
         opacity: 0,
-        duration: 0.45,
-        ease: 'back.out(2.2)',
-        stagger: 0.14,
-        transformOrigin: '50% 50%'
+        duration: 0.6,
+        ease: 'back.out(1.9)',
+        stagger: 0.3,
+        transformOrigin: '50% 50%',
+        delay: 0.3
       })
         // a soft click as they lock
         .to(logo, { scale: 1.04, duration: 0.12, ease: 'power2.out' }, '-=0.25')
         .to(logo, { scale: 1, duration: 0.3, ease: 'power2.inOut' })
-        .to({}, { duration: 0.2 })
+        .to({}, { duration: 0.6 }) // a beat to take in the logo before the ring grows in
     } else {
       intro.to({}, { duration: 0.15 })
     }

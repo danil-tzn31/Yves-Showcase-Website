@@ -67,12 +67,13 @@
 .portal.is-active .portal__img img,
 .portal__link:hover .portal__img img,
 .portal__link:focus-visible .portal__img img { filter: none; }
+/* every photo is named, so you know what each one is before you pick it; the one at the top is inverted */
 .portal__name {
-  position: absolute; left: 50%; top: 100%; transform: translate(-50%, 10px);
-  white-space: nowrap; font-size: 13px; color: var(--paper); background: var(--ink); padding: 4px 8px;
-  opacity: 0; transition: opacity var(--d-base);
+  position: absolute; left: 50%; top: 100%; transform: translate(-50%, 8px);
+  white-space: nowrap; font-size: 13px; color: var(--ink); background: var(--paper); padding: 3px 7px;
+  pointer-events: none; transition: background var(--d-base), color var(--d-base);
 }
-.portal.is-active .portal__name { opacity: 1; }
+.portal.is-active .portal__name { color: var(--paper); background: var(--ink); }
 
 .ring__hint {
   position: absolute; left: 50%; bottom: calc(var(--s-5) + env(safe-area-inset-bottom, 0px));
